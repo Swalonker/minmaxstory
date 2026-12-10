@@ -3029,6 +3029,10 @@ window.MM = (function () {
   const KEY_ME = 'minmaxstory.me.v1', KEY_DASH = 'minmaxstory.v1';
   const MODELS = { buccaneer: BUCC, marksman: MARKSMAN };
   const CLASSES = { buccaneer: ['STR', 'DEX'], corsair: ['DEX', 'STR'], hero: ['STR', 'DEX'], 'dark-knight': ['STR', 'DEX'], bowmaster: ['DEX', 'STR'], marksman: ['DEX', 'STR'], 'night-lord': ['LUK', 'DEX'], shadower: ['LUK', 'DEX'], paladin: ['STR', 'DEX'], 'dawn-warrior': ['STR', 'DEX'], bishop: ['INT', 'LUK'], 'arch-mage-il': ['INT', 'LUK'], 'arch-mage-fp': ['INT', 'LUK'] };
+  // Share of a class's damage that comes from its basic attack (the only part attack speed speeds up). Buccaneer and Marksman have their own rotation models.
+  // Estimates (Dec 2026) from class guides: every 4th-job main attack is the basic attack; Bowmaster, Paladin (Divine Judgment) and Hero (Final Attack) have passives fed by basic hits;
+  // Bishop leans on its buff window and Fire/Poison on damage over time. Unlisted classes keep the default 0.55.
+  const BASIC_SHARE = { bowmaster: 0.75, paladin: 0.7, hero: 0.65, 'dark-knight': 0.6, 'night-lord': 0.6, 'arch-mage-il': 0.6, shadower: 0.5, bishop: 0.45, 'arch-mage-fp': 0.4 };
   const CLASS_LABEL = k => k.split('-').map(w => w === 'il' ? '(I/L)' : w === 'fp' ? '(F/P)' : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   const EXAMPLE = { level: 114, attack: 327004000, baseAttack: 845555, mainStat: 155526, secondaryStat: 1100, mainStatPct: 234.1, critRate: 109.5, critDamage: 187.8, attackSpeed: 66.8, damage: 702.8, damageAmp: 62, bossDamage: 128.6, normalDamage: 263.3, finalDamage: 31.8, defPen: 44, minMult: 225, maxMult: 370.6, basicTargets: 10 };
   const FIELDS = [['level', 'Level', ''], ['attack', 'Attack', 'character screen'], ['baseAttack', 'Base attack', 'info panel'], ['mainStat', 'Main stat', 'STR / DEX / INT / LUK'], ['secondaryStat', 'Secondary stat', ''], ['mainStatPct', 'Main stat %', 'total, info panel'], ['critRate', 'Critical rate %', ''], ['critDamage', 'Critical damage %', ''], ['attackSpeed', 'Attack speed %', ''], ['damage', 'Damage %', ''], ['damageAmp', 'Damage amplification %', ''], ['finalDamage', 'Final damage %', ''], ['bossDamage', 'Boss monster damage %', ''], ['normalDamage', 'Normal monster damage %', ''], ['defPen', 'Defense penetration %', ''], ['minMult', 'Min damage multiplier %', ''], ['maxMult', 'Max damage multiplier %', ''], ['basicTargets', 'Basic attack targets', 'monsters hit per basic attack']];
@@ -3076,6 +3080,7 @@ window.MM = (function () {
     if (m && m.target) Object.assign(T, m.target);
     else if (dash && dash.target) { const t = dash.target; Object.assign(T, { chapter: t.chapter || T.chapter, stage: t.stage || T.stage, mobs: t.mobsAlive || T.mobs, bsKind: t.contentType === 'worldBoss' ? 'worldBoss' : 'chapterBoss', bsStage: t.contentType === 'worldBoss' ? (t.wbStage || 15) : (t.chapter || T.chapter), bossCrit: t.bossCrit > 0 ? +t.bossCrit : null }); }
     S.T = T;
+    if (S.char && BASIC_SHARE[S.klass] != null && !(S.own && m.char && m.char.basicRatio != null)) S.char.basicRatio = BASIC_SHARE[S.klass];
     S.M = MODELS[S.klass] || null;
     if (S.M) { const p = JSON.parse(JSON.stringify(S.M.DEFAULT)); const sv = S.clsSaved[S.klass] || {}; for (const key of Object.keys(p)) if (sv[key] != null && typeof p[key] === 'object' && !Array.isArray(p[key])) p[key] = Object.assign(p[key], sv[key]); else if (sv[key] != null) p[key] = sv[key]; if (!(dash && dash.meta && dash.meta.companionV2) && p.companion && p.companion.ratio === 1) p.companion.ratio = S.M.DEFAULT.companion.ratio; if (cdGone && p.cdFlatSec === 2) p.cdFlatSec = 0; if (S.char) p.level = S.char.level; S.p = p; }   // critArtifact.includedAtCrit is kept as saved: the crit rate the basic / skill damage numbers were read at
     S.mainName = (CLASSES[S.klass] || ['STR'])[0];
@@ -3141,7 +3146,7 @@ window.MM = (function () {
   function sourceLine(S, labels) { return 'Using ' + S.source + ' with the ' + S.modelName + ' · valued for ' + labels.mobLabel + ' and the ' + labels.bossLabel + ' (change both on Your stats).'; }
   function toast(msg) { const t = $('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1600); }
 
-  return { KEY_ME, KEY_DASH, MODELS, CLASSES, CLASS_LABEL, EXAMPLE, FIELDS, PAGES, TARGET_DEFAULT, load, save, $, esc, fmtNum, fmtPct, fill, me, complete, setup, targets, valuers, need, nWord, oneIn, does, needText, oneInCell, why, upWords, hatCatchUp, nav, gate, sourceLine, toast };
+  return { KEY_ME, KEY_DASH, MODELS, CLASSES, BASIC_SHARE, CLASS_LABEL, EXAMPLE, FIELDS, PAGES, TARGET_DEFAULT, load, save, $, esc, fmtNum, fmtPct, fill, me, complete, setup, targets, valuers, need, nWord, oneIn, does, needText, oneInCell, why, upWords, hatCatchUp, nav, gate, sourceLine, toast };
 })();
 
 </script>
@@ -3204,6 +3209,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function setup() {
     const a = assumed(); char = a.c;
     const klass = MM.CLASSES[G.job] ? G.job : 'dark-knight';
+    if (MM.BASIC_SHARE[klass] != null) char.basicRatio = MM.BASIC_SHARE[klass];
     M = MM.MODELS[klass] || null; p = null;
     if (M) { p = JSON.parse(JSON.stringify(M.DEFAULT)); p.level = char.level; if (p.critArtifact) { const r = G.ov.ring; const on = r != null && r !== 'none'; p.critArtifact = Object.assign({}, p.critArtifact, { enabled: on, includedAtCrit: a.t.char.critRate, stage: on ? +r : 0, includedStage: on ? +r : 0 }); } }
     mainName = (MM.CLASSES[klass] || ['STR'])[0];
