@@ -4154,12 +4154,11 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // other, so the order only says where the biggest unused gain sits. Mesos are not counted.
   if (!G.rs || typeof G.rs !== 'object') G.rs = {};
   const RS_NECK = '2026-12-17';   // the update that adds the Necklace 2 slot (boss raid: Arkarium)
-  const RS_PILE = [0, 10, 25, 50, 100, 200, 300, 500, 1000];
   const RS_IN = [
-    ['bonus', 'Bonus cubes', RS_PILE],
-    ['cube', 'Cubes', RS_PILE],
-    ['sf', 'Star force scrolls', [0, 100, 250, 500, 1000, 2000, 3500, 5000, 10000]],
-    ['medal', 'Medals of Honor', [0, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000]],
+    ['bonus', 'Bonus cubes', [0, 3, 6, 10, 15, 20, 30, 40, 60]],
+    ['cube', 'Cubes', [0, 10, 20, 30, 50, 70, 100, 150, 200, 300]],
+    ['sf', 'Star force scrolls', [0, 25, 50, 100, 150, 200, 300, 450, 600, 1000]],
+    ['medal', 'Medals of Honor', [0, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000]],
   ];
   const rsNum = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
   const rsAbout = n => rsNum(n >= 1000 ? Math.round(n / 100) * 100 : n >= 100 ? Math.round(n / 10) * 10 : n >= 20 ? Math.round(n / 5) * 5 : Math.max(1, Math.round(n)));
@@ -4208,7 +4207,9 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       else { const h = H('sf'), free = Math.max(0, h - keep), k = Math.min(14, Math.floor(free / per));
         if (keep && h < keep) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them all for ' + neckName, how: 'Taking it to ★17 takes about ' + rsAbout(keep) + ' scrolls on average, so you are still about ' + rsAbout(keep - h) + ' short.' }));
         else if (risky) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them for ' + (keep ? neckName + ' and other ' : '') + 'new items', how: 'Past ★20 a failed try can destroy the item, so only go on with scrolls you would not miss.' }));
-        else if (k < 1) rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: aside + 'One item to ★' + to + ' takes about ' + rsAbout(per) + ' scrolls on average. Save until you can finish one.' }));
+        else if (k < 1) { let st = 0, used = 0; for (let j = n; j < to; j++) { const c = sfSum('armour', j, j + 1).sc; if (used + c > free) break; used += c; st++; }
+          if (st >= 1) rows.push(Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: each * st / (to - n), what: 'Enough for about ' + plural(st, 'star') + ' on one item', how: aside + 'A whole item to ★' + to + ' takes about ' + rsAbout(per) + ' scrolls on average, so finish one item before you start the next.' }));
+          else rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for a star yet', how: aside + 'The next star takes about ' + rsAbout(sfSum('armour', n, n + 1).sc) + ' scrolls on average.' })); }
         else rows.push(Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: k * each, what: 'Enough to take about ' + plural(k, 'item') + ' to ★' + to, how: aside + (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + rsAbout(per) + ' scrolls an item on average.' + (neck && !neckFirst ? ' Your own items first — a scroll does more there; ' + neckName + ' to ★17 takes about ' + rsAbout(N0.sc) + ' after that.' : '') })); } }
     // ----- Medals of Honor: Ability rerolls -----
     { const u = unitValues(V.vMix), ab = G.ab || {}, own = ab.lines && ab.lines.length && ab.lines.every(l => l.stat), ar = RAR.includes(a.ab) ? a.ab : 'unique', mid = (st, r) => { const x = ABILITY.POOL[st].r[r]; return x ? (x[0] + x[1]) / 2 : 0; };
