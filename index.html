@@ -4236,7 +4236,9 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const x = STUN[id] && k === 'boss' && id !== 'gw' ? Object.assign({}, base, { subs: base.subs.slice(0, 5).concat('Marksman 4th'), gives: base.gives + ', and extra damage while the boss is stunned (Marksman)' }) : base;
     let extra = '';
     if (s && s.id === 'hunt') extra = 'For breakthrough, use Blaze Wizard 4th as main if you own it: its effect counts three times there.';
-    return '<div class="lab">Companions</div><div class="txt"><b>Main:</b> ' + esc(x.main) + ' <span class="cwhy">(' + esc(x.why) + ')</span></div>'
+    const noSummon = c.id === 'pq' || c.id === 'raid';
+    if (noSummon) extra = (extra ? extra + ' ' : '') + 'Companions are not summoned here, so their skills do nothing: only the bonus they give just by being equipped counts.';
+    return '<div class="lab">Companions</div><div class="txt"><b>Main:</b> ' + esc(x.main) + ' <span class="cwhy">(' + esc(noSummon ? 'only its equipped bonus counts here, and it gives Boss Monster Damage' : x.why) + ')</span></div>'
       + '<div class="pchips">' + x.subs.map(n => '<span class="pchip">' + esc(n) + '</span>').join('') + '</div>'
       + '<div class="pnote" style="margin-top:4px">Subs give: ' + esc(x.gives) + '. If you miss one, take the same class a job lower.' + (extra ? ' ' + esc(extra) : '') + '</div>';
   }
