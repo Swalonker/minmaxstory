@@ -15,7 +15,7 @@
 .hs .cp span { display: block; font-size: .85em; color: #cdf5fb; } .hs .cp em { display: block; font-style: normal; font-size: .85em; color: #ffd76a; }
 .hs .cp.ok b { color: #8dffb0; }
 .hs .lv { margin-top: .3em; text-align: center; font-size: .8em; white-space: nowrap; } .hs .lv button { all: unset; cursor: pointer; font-family: ui-monospace, Consolas, monospace; margin: 0 .15em; color: #fff; border-bottom: 1px dotted #6fe0f2; } .hs .lv button.ok { color: #8dffb0; }
-.hs .rk { font-size: 1.05em; } .hs .rk b { color: #ffd76a; }
+.hs .rk { font-size: 1.3em; font-weight: 800; } .hs .rk b { color: #ffd76a; }
 .hs .dc { display: inline-block; padding: .35em .9em; border-radius: .5em; background: #5865f2; border: 1px solid #c9cffd; color: #fff; font-weight: 800; }
 .hs .dc:hover { text-decoration: none; background: #4752c4; }
 .hs .up { font-size: .75em; color: #9fe8f5; }
@@ -4315,8 +4315,8 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         }).join('') + '</div>' +
         ((D.levelCoupons || []).length ? '<div class="lv">Level coupons: ' + D.levelCoupons.map(c => '<button data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') +
         '</div>' +
-      (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b> on ' + esc(g.server) + '</div>' +
-        (g.above ? '<div>' + esc(g.above.gap) + ' behind</div><div>' + esc(g.above.name) + ' (#' + esc(g.above.rank) + ')</div>' : '') + '</div>' : '') +
+      (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b></div>' +
+        (g.above ? '<div>' + esc(g.above.gap) + ' behind</div>' : '') + '</div>' : '') +
       '<div class="hs" id="hsLink' + sfx + '">' + (D.discord ? '<a class="dc" target="_blank" rel="noopener" href="' + esc(D.discord) + '">Join our Discord</a>' : '') +
         '<span class="up">Updated ' + esc(day(D.updated)) + '</span></div>';
     box.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
