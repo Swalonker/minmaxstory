@@ -1,10 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* the guild screen above the throne (11th December 2026): news, coupons, guild rank and Discord, read from hall-screen.json */
 .hscreen { position: absolute; inset: 0; pointer-events: none; }
 .hscreen .hs { position: absolute; pointer-events: auto; overflow: hidden; color: #eafcff; font-size: clamp(7px, .7vw, 11.5px); line-height: 1.28; text-shadow: 0 1px 2px #05303f; }
-.hscreen #hsNews { left: 26.3%; top: 20.6%; width: 9.5%; height: 13.2%; }
+.hscreen #hsNews { left: 26.3%; top: 20.6%; width: 9.5%; height: 13.2%; display: flex; flex-direction: column; justify-content: center; }
+.hs[id^=hsCoup] h4 { text-align: center; }
 .hscreen #hsCoup { left: 38%; top: 20.8%; width: 24%; height: 15%; }
-.hscreen #hsRank { left: 64.6%; top: 27.8%; width: 9.2%; height: 8%; display: flex; flex-direction: column; justify-content: center; }
-.hscreen #hsLink { left: 64.4%; top: 19.8%; width: 10.4%; height: 5.4%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em; }
+.hscreen #hsRank { left: 64.2%; top: 30.9%; width: 6%; height: 5%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; line-height: 1.2; }
+.hscreen #hsLink { left: 63.9%; top: 19.3%; width: 10.4%; height: 9.9%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em; }
 .hs h4 { margin: 0 0 .25em; font-size: 1em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #ffd76a; }
 .hs a { color: inherit; text-decoration: none; } .hs a:hover { text-decoration: underline; }
 .hs .nw { display: block; margin-bottom: .3em; } .hs .nw i { font-style: normal; color: #9fe8f5; font-size: .9em; margin-right: .3em; }
@@ -4315,7 +4316,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         ((D.levelCoupons || []).length ? '<div class="lv">Level coupons: ' + D.levelCoupons.map(c => '<button data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') +
         '</div>' +
       (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b> on ' + esc(g.server) + '</div>' +
-        (g.above ? '<div>' + esc(g.gap_text || (g.above.gap + ' CP behind ' + g.above.name)) + '</div>' : '') + '</div>' : '') +
+        (g.above ? '<div>' + esc(g.above.gap) + ' behind</div><div>' + esc(g.above.name) + ' (#' + esc(g.above.rank) + ')</div>' : '') + '</div>' : '') +
       '<div class="hs" id="hsLink' + sfx + '">' + (D.discord ? '<a class="dc" target="_blank" rel="noopener" href="' + esc(D.discord) + '">Join our Discord</a>' : '') +
         '<span class="up">Updated ' + esc(day(D.updated)) + '</span></div>';
     box.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
