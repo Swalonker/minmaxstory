@@ -1,5 +1,5 @@
 name: Refresh guild screen
-# Every Sunday at 12:00 UTC (13:00 in the Netherlands): read news, coupons and the Luna 1 guild rank
+# Every Sunday at 12:00 UTC (13:00 in the Netherlands): read news and the Luna 1 guild rank
 # from MapleIdle.gg into hall-screen.json and commit it, so minmaxstory.com shows fresh info.
 on:
   schedule:

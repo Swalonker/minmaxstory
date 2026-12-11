@@ -1,6 +1,6 @@
 // Weekly refresh of hall-screen.json (the guild screen in the hall) from MapleIdle.gg.
 // Run by .github/workflows/hall-screen.yml every Sunday; can also be run by hand: node scripts/update-hall-screen.mjs
-// Keeps the Discord link and anything it can't read; only writes the file when every part was read.
+// Keeps the Discord link, the update plan and anything it can't read; only writes the file when every part was read.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -19,22 +19,11 @@ async function read(url, wait, fn) {
   await page.addScriptTag({ content: EXTRACT });
   return page.evaluate(f => window.HS_EXTRACT[f](), fn);
 }
-const coupons = await read('https://mapleidle.gg/coupons', 'main', 'coupons');
 const news = await read('https://mapleidle.gg/', 'a[href*="board_view"]', 'news');
 const guilds = await read('https://mapleidle.gg/guild?server=' + SERVER, 'tbody tr td', 'guilds');
 await browser.close();
-console.log(coupons.length, 'coupons,', news.length, 'news,', guilds.length, 'guilds');
-if (!coupons.length || !news.length || !guilds.length) { console.error('Something could not be read; leaving the file as it is.'); process.exit(1); }
-
-// ---- coupons: short gift text, and an end date from "N days left"
-const short = (n, name) => {
-  const v = +n.replace(/,/g, '');
-  const num = v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : v >= 1e4 ? (v / 1e3) + 'K' : n;
-  const nm = { 'Regular Potential Cube': 'cubes', 'Meso': 'meso', 'Star Force Enhancement Scroll': 'star force scrolls', 'Monster Park Extreme Entry Ticket': 'Monster Park tickets', '1000% Special Power Hour Booster Ticket': 'power hour boosters' }[name] || name;
-  return num + ' ' + nm;
-};
-const timed = coupons.filter(c => c.days !== null).sort((a, b) => a.days - b.days);
-const gift = c => c.items.filter(([, nm]) => !/Pocket Watch/.test(nm)).slice(0, 2).map(([n, nm]) => short(n, nm)).join(', ');
+console.log(news.length, 'news,', guilds.length, 'guilds');
+if (!news.length || !guilds.length) { console.error('Something could not be read; leaving the file as it is.'); process.exit(1); }
 
 // ---- news: newest first, skip maintenance and app-update notices, merge the raid Burning Time posts
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -67,9 +56,7 @@ const D = {
   ...old,
   updated: iso(today),
   guild: { server: me.server, rank: me.rank, cp: me.cp, above: near(guilds.find(g => g.rank === me.rank - 1)), below: near(guilds.find(g => g.rank === me.rank + 1)), source: 'https://mapleidle.gg/guild?server=' + SERVER },
-  news: items.slice(0, 4),
-  coupons: timed.map(c => { const was = (old.coupons || []).find(o => o.code === c.code) || {}; return { code: c.code, gift: was.gift || gift(c), until: iso(new Date(today.getTime() + c.days * 864e5)), ...(was.tip ? { tip: was.tip } : {}) }; }),
-  levelCoupons: coupons.filter(c => c.days === null).map(c => c.code)
+  news: items.slice(0, 4)
 };
 if (!D.guild.above) delete D.guild.above; if (!D.guild.below) delete D.guild.below;
 fs.writeFileSync(FILE, JSON.stringify(D, null, 2) + '\n');

@@ -46,33 +46,14 @@
     }
   ],
   "newsAll": "https://forum.nexon.com/maplestoryidle/",
-  "redeem": "https://mcoupon.nexon.com/maplestoryidle",
-  "coupons": [
-    {
-      "code": "2026AWARD",
-      "gift": "50 cubes, boosters",
-      "until": "2026-12-15",
-      "tip": "save for Necklace 2"
-    },
-    {
-      "code": "THANKYOUALL",
-      "gift": "111 cubes, 11M meso",
-      "until": "2027-01-27",
-      "tip": "save for Necklace 2"
-    },
-    {
-      "code": "1STANN1V",
-      "gift": "111 star force scrolls",
-      "until": "2027-02-04",
-      "tip": "save for Necklace 2"
-    }
-  ],
-  "levelCoupons": [
-    "30LVCOUPON",
-    "60LVCOUPON",
-    "80LVCOUPON",
-    "98LVCOUPON",
-    "100LVCOUPON"
-  ],
-  "plan": "Necklace 2 arrives Dec 17: save cubes and scrolls for it"
+  "plan": {
+    "title": "Dec 17 update: Necklace 2",
+    "steps": [
+      "Save your cubes and star force scrolls",
+      "Save spare Boss Raid tickets for Arkarium",
+      "Farm Arkarium, star force the necklace, then cube it"
+    ],
+    "note": "Arkarium opens after the Chapter 34 boss",
+    "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+  }
 }

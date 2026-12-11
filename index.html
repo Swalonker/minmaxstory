@@ -1,36 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* the guild screen above the throne (11th December 2026): news, coupons, guild rank and Discord, read from hall-screen.json */
-.hscreen { position: absolute; inset: 0; pointer-events: none; }
-.hscreen .hs { position: absolute; pointer-events: auto; overflow: hidden; color: #eafcff; font-size: clamp(7px, .7vw, 11.5px); line-height: 1.28; text-shadow: 0 1px 2px #05303f; }
-.hscreen #hsNews { left: 26.3%; top: 20.6%; width: 9.5%; height: 13.2%; display: flex; flex-direction: column; justify-content: center; }
-.hs[id^=hsCoup] h4 { text-align: center; }
-.hscreen #hsCoup { left: 38%; top: 20.8%; width: 24%; height: 15%; }
-.hscreen #hsRank { left: 64.2%; top: 30.9%; width: 6%; height: 5%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; line-height: 1.2; }
-.hscreen #hsLink { left: 63.9%; top: 19.3%; width: 10.4%; height: 9.9%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em; }
-.hs h4 { margin: 0 0 .25em; font-size: 1em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #ffd76a; }
-.hs a { color: inherit; text-decoration: none; } .hs a:hover { text-decoration: underline; }
-.hs .nw { display: block; margin-bottom: .3em; } .hs .nw i { font-style: normal; color: #9fe8f5; font-size: .9em; margin-right: .3em; }
-.hs .cps { display: flex; gap: .5em; } .hs .cp { all: unset; cursor: pointer; flex: 1 1 0; min-width: 0; padding: .25em .4em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
-.hs .cp:hover, .hs .cp:focus-visible { background: rgba(255, 215, 106, .22); border-color: #ffd76a; }
-.hs .cp b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 1.3em; letter-spacing: .03em; color: #fff; }
-.hs .cp span { display: block; font-size: .85em; color: #cdf5fb; } .hs .cp em { display: block; font-style: normal; font-size: .85em; color: #ffd76a; }
-.hs .cp.ok b { color: #8dffb0; }
-.hs .cp em.tp { color: #8dffb0; white-space: nowrap; } .hs .pl { margin-top: .3em; text-align: center; color: #ffd76a; font-weight: 700; }
-.hscreen .lv { display: none; }
-.hs .lv { margin-top: .3em; text-align: center; font-size: .8em; white-space: nowrap; } .hs .lv button { all: unset; cursor: pointer; font-family: ui-monospace, Consolas, monospace; margin: 0 .15em; color: #fff; border-bottom: 1px dotted #6fe0f2; } .hs .lv button.ok { color: #8dffb0; }
-.hs .rk { font-size: 1.3em; font-weight: 800; } .hs .rk b { color: #ffd76a; }
-.hs .dc { display: inline-block; padding: .35em .9em; border-radius: .5em; background: #5865f2; border: 1px solid #c9cffd; color: #fff; font-weight: 800; }
-.hs .dc:hover { text-decoration: none; background: #4752c4; }
-.hs .up { font-size: .75em; color: #9fe8f5; }
-.hscreen .up { display: none; }
-.hsbelow { display: none; }
-@media (max-width: 899px) {
-  .hscreen { display: none; }
-  .hsbelow { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; background: linear-gradient(#1e6f86, #12495a); border-top: 3px solid #c99a45; }
-  .hsbelow .hs { font-size: 14px; color: #eafcff; line-height: 1.35; padding: 10px 12px; border-radius: 10px; background: rgba(4, 40, 56, .45); border: 1px solid #6fe0f2; }
-  .hsbelow .hs .cps { flex-direction: column; } .hsbelow .hs .lv { white-space: normal; line-height: 1.8; }
-  .hsbelow #hsLink2 { display: flex; justify-content: space-between; align-items: center; }
-}
-</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="en">
 <head>
@@ -500,6 +468,35 @@ button.spot { width: 5.6%; height: 12%; }
 button.spot span { transform: translateY(62%); } button.spot span i { font-style: normal; color: #ffd76a; }
 #pods { display: none; }
 @media (max-width: 699px) { #pods { display: grid; } }
+/* the guild screen above the throne (11th December 2026): news, update plan, guild rank and Discord, read from hall-screen.json */
+.hscreen { position: absolute; inset: 0; pointer-events: none; }
+.hscreen .hs { position: absolute; pointer-events: auto; overflow: hidden; color: #eafcff; font-size: clamp(7px, .7vw, 11.5px); line-height: 1.28; text-shadow: 0 1px 2px #05303f; }
+.hscreen #hsNews { left: 26.3%; top: 20.6%; width: 9.5%; height: 13.2%; display: flex; flex-direction: column; justify-content: center; }
+.hs[id^=hsPlan] h4 { text-align: center; }
+.hscreen #hsPlan { left: 38%; top: 20.8%; width: 24%; height: 15%; display: flex; flex-direction: column; justify-content: center; }
+.hscreen #hsRank { left: 64.2%; top: 30.9%; width: 6%; height: 5%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; line-height: 1.2; }
+.hscreen #hsLink { left: 63.9%; top: 19.3%; width: 10.4%; height: 9.9%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .3em; }
+.hs h4 { margin: 0 0 .25em; font-size: 1em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #ffd76a; }
+.hs a { color: inherit; text-decoration: none; } .hs a:hover { text-decoration: underline; }
+.hs .nw { display: block; margin-bottom: .3em; } .hs .nw i { font-style: normal; color: #9fe8f5; font-size: .9em; margin-right: .3em; }
+.hs .rk { font-size: 1.3em; font-weight: 800; } .hs .rk b { color: #ffd76a; }
+.hs .dc { display: inline-block; padding: .35em .9em; border-radius: .5em; background: #5865f2; border: 1px solid #c9cffd; color: #fff; font-weight: 800; }
+.hs .dc:hover { text-decoration: none; background: #4752c4; }
+.hs .up { font-size: .75em; color: #9fe8f5; }
+.hscreen .up { display: none; }
+.hsbelow { display: none; }
+@media (max-width: 899px) {
+  .hscreen { display: none; }
+  .hsbelow { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; background: linear-gradient(#1e6f86, #12495a); border-top: 3px solid #c99a45; }
+  .hsbelow .hs { font-size: 14px; color: #eafcff; line-height: 1.35; padding: 10px 12px; border-radius: 10px; background: rgba(4, 40, 56, .45); border: 1px solid #6fe0f2; }
+  .hsbelow   .hsbelow #hsLink2 { display: flex; justify-content: space-between; align-items: center; }
+}
+.hs ol.st { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; gap: .5em; }
+.hs ol.st li { counter-increment: st; flex: 1 1 0; padding: .35em .5em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
+.hs ol.st li::before { content: counter(st); display: inline; margin-right: .4em; font-weight: 800; font-size: 1.2em; color: #ffd76a; }
+.hscreen .pi { display: none; }
+.hs .pi { margin-top: .35em; text-align: center; font-size: .9em; color: #cdf5fb; }
+@media (max-width: 899px) { .hsbelow .hs ol.st { flex-direction: column; } .hsbelow .hs ol.st li { text-align: left; } }
 </style>
 </head>
 <body>
@@ -4298,34 +4295,25 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
 })();
 </script>
 <script>
-// the guild screen above the throne: news, coupons, guild rank and Discord. Edit hall-screen.json to change what it shows.
+// the guild screen above the throne: news, update plan, guild rank and Discord. Edit hall-screen.json to change what it shows.
 (function () {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const day = d => { const x = new Date(d + 'T00:00:00'); return MON[x.getMonth()] + ' ' + x.getDate(); };
   const left = d => Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 864e5);
   function paint(D, box, sfx) {
-    const coup = (D.coupons || []).filter(c => !c.until || left(c.until) >= 0);
+    const P = D.plan;
     const news = (D.news || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, sfx ? 4 : 2);
     const g = D.guild;
     box.innerHTML =
       '<div class="hs" id="hsNews' + sfx + '"><h4>' + (D.newsAll ? '<a target="_blank" rel="noopener" href="' + esc(D.newsAll) + '">Maple news ↗</a>' : 'Maple news') + '</h4>' + news.map(n => '<a class="nw" target="_blank" rel="noopener" href="' + esc(n.url) + '"><i>' + esc(day(n.date)) + '</i>' + esc(n.title) + '</a>').join('') +
         '</div>' +
-      '<div class="hs" id="hsCoup' + sfx + '"><h4>Coupon codes · tap to copy' + (D.redeem ? ' · <a target="_blank" rel="noopener" href="' + esc(D.redeem) + '">redeem ↗</a>' : '') + '</h4><div class="cps">' + coup.map(c => {
-          const n = c.until ? left(c.until) : null;
-          return '<button class="cp" data-c="' + esc(c.code) + '"><b>' + esc(c.code) + '</b><span>' + esc(c.gift) + '</span>' + (n === null ? '' : '<em>' + (n <= 0 ? 'last day' : n === 1 ? '1 day left' : n + ' days left') + '</em>') + (c.tip ? '<em class="tp">' + esc(c.tip) + '</em>' : '') + '</button>';
-        }).join('') + '</div>' +
-        (D.plan ? '<div class="pl">' + esc(D.plan) + '</div>' : '') +
-        ((D.levelCoupons || []).length ? '<div class="lv">Level coupons: ' + D.levelCoupons.map(c => '<button data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') +
-        '</div>' +
+      (P ? '<div class="hs" id="hsPlan' + sfx + '"><h4>' + (P.url ? '<a target="_blank" rel="noopener" href="' + esc(P.url) + '">' + esc(P.title) + ' ↗</a>' : esc(P.title)) + '</h4><ol class="st">' + (P.steps || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+        (P.note ? '<div class="pi">' + esc(P.note) + '</div>' : '') + '</div>' : '') +
       (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b></div>' +
         (g.above ? '<div>' + esc(g.above.gap) + ' behind</div>' : '') + '</div>' : '') +
       '<div class="hs" id="hsLink' + sfx + '">' + (D.discord ? '<a class="dc" target="_blank" rel="noopener" href="' + esc(D.discord) + '">Join our Discord</a>' : '') +
         '<span class="up">Updated ' + esc(day(D.updated)) + '</span></div>';
-    box.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => {
-      const done = () => { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.c).then(done, () => {}); else done();
-    }));
   }
   fetch('hall-screen.json', { cache: 'no-cache' }).then(r => r.json()).then(D => {
     const a = document.getElementById('hsIn'), b = document.getElementById('hsOut');
