@@ -50,18 +50,21 @@
   "coupons": [
     {
       "code": "2026AWARD",
-      "gift": "50 cubes, boosters, 1M meso",
-      "until": "2026-12-15"
+      "gift": "50 cubes, boosters",
+      "until": "2026-12-15",
+      "tip": "save for Necklace 2"
     },
     {
       "code": "THANKYOUALL",
       "gift": "111 cubes, 11M meso",
-      "until": "2027-01-27"
+      "until": "2027-01-27",
+      "tip": "save for Necklace 2"
     },
     {
       "code": "1STANN1V",
-      "gift": "111 star force scrolls, 11M meso",
-      "until": "2027-02-04"
+      "gift": "111 star force scrolls",
+      "until": "2027-02-04",
+      "tip": "save for Necklace 2"
     }
   ],
   "levelCoupons": [
@@ -70,5 +73,6 @@
     "80LVCOUPON",
     "98LVCOUPON",
     "100LVCOUPON"
-  ]
+  ],
+  "plan": "Necklace 2 arrives Dec 17: save cubes and scrolls for it"
 }

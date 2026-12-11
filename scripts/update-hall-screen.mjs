@@ -68,7 +68,7 @@ const D = {
   updated: iso(today),
   guild: { server: me.server, rank: me.rank, cp: me.cp, above: near(guilds.find(g => g.rank === me.rank - 1)), below: near(guilds.find(g => g.rank === me.rank + 1)), source: 'https://mapleidle.gg/guild?server=' + SERVER },
   news: items.slice(0, 4),
-  coupons: timed.map(c => ({ code: c.code, gift: gift(c), until: iso(new Date(today.getTime() + c.days * 864e5)) })),
+  coupons: timed.map(c => { const was = (old.coupons || []).find(o => o.code === c.code) || {}; return { code: c.code, gift: was.gift || gift(c), until: iso(new Date(today.getTime() + c.days * 864e5)), ...(was.tip ? { tip: was.tip } : {}) }; }),
   levelCoupons: coupons.filter(c => c.days === null).map(c => c.code)
 };
 if (!D.guild.above) delete D.guild.above; if (!D.guild.below) delete D.guild.below;

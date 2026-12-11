@@ -9,11 +9,13 @@
 .hs h4 { margin: 0 0 .25em; font-size: 1em; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #ffd76a; }
 .hs a { color: inherit; text-decoration: none; } .hs a:hover { text-decoration: underline; }
 .hs .nw { display: block; margin-bottom: .3em; } .hs .nw i { font-style: normal; color: #9fe8f5; font-size: .9em; margin-right: .3em; }
-.hs .cps { display: flex; gap: .5em; } .hs .cp { all: unset; cursor: pointer; flex: 1 1 0; min-width: 0; padding: .35em .45em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
+.hs .cps { display: flex; gap: .5em; } .hs .cp { all: unset; cursor: pointer; flex: 1 1 0; min-width: 0; padding: .25em .4em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
 .hs .cp:hover, .hs .cp:focus-visible { background: rgba(255, 215, 106, .22); border-color: #ffd76a; }
 .hs .cp b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 1.3em; letter-spacing: .03em; color: #fff; }
 .hs .cp span { display: block; font-size: .85em; color: #cdf5fb; } .hs .cp em { display: block; font-style: normal; font-size: .85em; color: #ffd76a; }
 .hs .cp.ok b { color: #8dffb0; }
+.hs .cp em.tp { color: #8dffb0; white-space: nowrap; } .hs .pl { margin-top: .3em; text-align: center; color: #ffd76a; font-weight: 700; }
+.hscreen .lv { display: none; }
 .hs .lv { margin-top: .3em; text-align: center; font-size: .8em; white-space: nowrap; } .hs .lv button { all: unset; cursor: pointer; font-family: ui-monospace, Consolas, monospace; margin: 0 .15em; color: #fff; border-bottom: 1px dotted #6fe0f2; } .hs .lv button.ok { color: #8dffb0; }
 .hs .rk { font-size: 1.3em; font-weight: 800; } .hs .rk b { color: #ffd76a; }
 .hs .dc { display: inline-block; padding: .35em .9em; border-radius: .5em; background: #5865f2; border: 1px solid #c9cffd; color: #fff; font-weight: 800; }
@@ -4311,8 +4313,9 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         '</div>' +
       '<div class="hs" id="hsCoup' + sfx + '"><h4>Coupon codes · tap to copy' + (D.redeem ? ' · <a target="_blank" rel="noopener" href="' + esc(D.redeem) + '">redeem ↗</a>' : '') + '</h4><div class="cps">' + coup.map(c => {
           const n = c.until ? left(c.until) : null;
-          return '<button class="cp" data-c="' + esc(c.code) + '"><b>' + esc(c.code) + '</b><span>' + esc(c.gift) + '</span>' + (n === null ? '' : '<em>' + (n <= 0 ? 'last day' : n === 1 ? '1 day left' : n + ' days left') + '</em>') + '</button>';
+          return '<button class="cp" data-c="' + esc(c.code) + '"><b>' + esc(c.code) + '</b><span>' + esc(c.gift) + '</span>' + (n === null ? '' : '<em>' + (n <= 0 ? 'last day' : n === 1 ? '1 day left' : n + ' days left') + '</em>') + (c.tip ? '<em class="tp">' + esc(c.tip) + '</em>' : '') + '</button>';
         }).join('') + '</div>' +
+        (D.plan ? '<div class="pl">' + esc(D.plan) + '</div>' : '') +
         ((D.levelCoupons || []).length ? '<div class="lv">Level coupons: ' + D.levelCoupons.map(c => '<button data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '') +
         '</div>' +
       (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b></div>' +
