@@ -55,5 +55,23 @@
     ],
     "note": "Arkarium opens after the Chapter 34 boss",
     "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+  },
+  "spendOrSave": {
+    "title": "Spend or save",
+    "saveFor": "for Necklace 2, Dec 17",
+    "save": [
+      "Cubes",
+      "Bonus cubes",
+      "Star force scrolls",
+      "Spare Boss Raid tickets"
+    ],
+    "spendWhen": "now",
+    "spend": [
+      "Medals of Honor",
+      "Journey tickets",
+      "Weekly boss tickets"
+    ],
+    "note": "Tap your character for how much to keep and what the rest is enough for",
+    "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
   }
 }

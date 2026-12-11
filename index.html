@@ -277,6 +277,9 @@ ol.svlist li { margin-top: 10px; padding-left: 2px; }
 ol.svlist .svt { font-size: 15px; }
 ol.svlist .note { margin: 3px 0 6px; }
 ol.svlist button { padding: 4px 10px; font-size: 12.5px; }
+ul.rslist { list-style: none; margin: 12px 0 0; padding: 0; }
+ul.rslist li { padding: 10px 0; border-top: 1px solid var(--line); }
+ul.rslist .svt { font-size: 15px; } ul.rslist .rsw { font-size: 14.5px; margin-top: 2px; } ul.rslist .note { margin: 3px 0 0; }
 
 /* ---- theme: the guild hall — ivory marble and gold trim on mauve walls, teal carpet for buttons, the game's dark teal panels for answers ---- */
 :root { --bg: #e4d3d6; --surface: #fcf7ec; --surface-2: #f3ead8; --line: #dcc188;
@@ -495,6 +498,9 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
 .hs ol.st li { counter-increment: st; flex: 1 1 0; padding: .35em .5em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
 .hs ol.st li::before { content: counter(st); display: inline; margin-right: .4em; font-weight: 800; font-size: 1.2em; color: #ffd76a; }
 .hscreen .pi { display: none; }
+.hs .ss { display: flex; gap: .5em; } .hs .ss > div { flex: 1 1 0; padding: .35em .5em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
+.hs .ss b { text-transform: uppercase; letter-spacing: .05em; color: #ffd76a; } .hs .ss .sp b { color: #8df0a8; } .hs .ss i { font-style: normal; color: #9fe8f5; font-size: .9em; } .hs .ss span { display: block; margin-top: .15em; }
+@media (max-width: 899px) { .hsbelow .hs .ss { flex-direction: column; } .hsbelow .hs .ss > div { text-align: left; } }
 .hs .pi { margin-top: .35em; text-align: center; font-size: .9em; color: #cdf5fb; }
 @media (max-width: 899px) { .hsbelow .hs ol.st { flex-direction: column; } .hsbelow .hs ol.st li { text-align: left; } }
 </style>
@@ -541,6 +547,13 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
   <div class="card" id="svCard">
     <h2>What should I upgrade next?</h2>
     <div id="svBody"></div>
+  </div>
+
+  <div class="card" id="rsCard">
+    <h2>My resources: spend or save?</h2>
+    <p class="note" style="margin-top:4px">Pick roughly what you hold. You get what to spend first, what to keep aside, and what each pile is enough for.</p>
+    <div class="bsgrid" id="rsForm" style="margin-top:8px"></div>
+    <div id="rsBody" style="margin-top:12px"></div>
   </div>
 
   <div class="card" id="preCard">
@@ -4132,9 +4145,107 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     if ($('svBack')) $('svBack').addEventListener('click', () => { sv.step = prevQ(sv.step); persist(); svPaint(); });
   }
 
+  // ================= My resources: spend or save? =================
+  // One row per currency: what the pile you hold is enough for, what to keep aside, and which pile to spend first.
+  // Every count comes from the same working as the cards (star force averages, cube pools, Ability rerolls); the
+  // answers to "What should I upgrade next?" say how far along each system is. Currencies do not convert into each
+  // other, so the order only says where the biggest unused gain sits. Mesos are not counted.
+  if (!G.rs || typeof G.rs !== 'object') G.rs = {};
+  const RS_NECK = '2026-12-17';   // the update that adds the Necklace 2 slot (boss raid: Arkarium)
+  const RS_PILE = [0, 10, 25, 50, 100, 200, 300, 500, 1000];
+  const RS_IN = [
+    ['bonus', 'Bonus cubes', RS_PILE],
+    ['cube', 'Cubes', RS_PILE],
+    ['sf', 'Star force scrolls', [0, 100, 250, 500, 1000, 2000, 3500, 5000, 10000]],
+    ['medal', 'Medals of Honor', [0, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 200000]],
+  ];
+  const rsNum = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+  const rsAbout = n => rsNum(n >= 1000 ? Math.round(n / 100) * 100 : n >= 100 ? Math.round(n / 10) * 10 : n >= 20 ? Math.round(n / 5) * 5 : Math.max(1, Math.round(n)));
+  // the chance that one cube gives a roll worth keeping (one great line or two fine ones, as on the Cubing card)
+  function rsKeepChance(slot, rank) {
+    const P = poolsFor(slot, rank), val = {}, v = e => { const id = e.stat + ' ' + e.value; if (val[id] == null) { const key = EQUIP.keyFor(e.stat, mainName); val[id] = key && !String(key).startsWith('unknown:') ? VALUER.jointLines(V.vMix, [{ key, value: e.value }], char.level, ctx) : 0; } return val[id]; };
+    let best = 0; for (const pos of ['line1', 'line2', 'line3']) for (const e of P[pos]) best = Math.max(best, v(e));
+    const gf = ['line1', 'line2', 'line3'].map(pos => { const tot = P[pos].reduce((s, e) => s + (e.weight || 0), 0); let g = 0, f = 0; for (const e of P[pos]) { const x = v(e), w = (e.weight || 0) / tot; if (x >= 0.6 * best && x > 0.05) g += w; else if (x >= 0.3 * best && x > 0.05) f += w; } return { g, f, o: 1 - g - f }; });
+    const none = gf[0].o * gf[1].o * gf[2].o, oneFine = gf[0].f * gf[1].o * gf[2].o + gf[0].o * gf[1].f * gf[2].o + gf[0].o * gf[1].o * gf[2].f;
+    return Math.max(1e-4, 1 - none - oneFine);
+  }
+  function rsCompute() {
+    const a = (G.sv && G.sv.done && G.sv.a) || {}, known = !!(G.sv && G.sv.done), rows = [];
+    const out = new Date().toISOString().slice(0, 10) >= RS_NECK, neck = G.rs.neck !== 'done', neckName = 'Necklace 2';
+    const has = id => G.rs[id] != null && G.rs[id] !== '', H = id => +G.rs[id] || 0;
+    const sfSum = (type, from, to) => { let g = 0, sc = 0; for (let k = from; k < to; k++) { const r = STARFORCE.rank(SF, [Object.assign({}, SF_TYPICAL[type], { stars: k })], V.vMix, EQUIP.keyFor, mainName, { destroyResetTo: 12 })[0]; if (!r || !isFinite(r.expScrolls)) break; g += r.gain; sc += r.expScrolls; } return { g, sc }; };
+    const plural = (n, w) => n + ' ' + (n === 1 ? w : w + 's');
+    // ----- cubes and bonus cubes -----
+    const cubeRow = (id, bonus) => {
+      const word = bonus ? 'bonus cube' : 'cube', label = bonus ? 'Bonus cubes' : 'Cubes';
+      const started = !bonus || (a.brank && a.brank !== 'none'), rk = RANKS.includes(bonus ? a.brank : a.rank) ? (bonus ? a.brank : a.rank) : (bonus ? 'epic' : 'unique');
+      const dead = bonus ? (started ? (a.bdead == null ? 5 : +a.bdead) : 12) : (a.dead == null ? 5 : +a.dead);
+      // a new item has to climb the ranks first: the cubes each rank-up takes on average (pity counted), from Rare up to the rank the rest of the gear is at
+      const climb = to => { const all = ['rare', 'epic', 'unique', 'legendary', 'mystic']; let c = 0; for (const r of all) { if (all.indexOf(r) >= all.indexOf(to)) break; const up = DATA.cube.upgradeRates[r], k = (bonus && PITY_BONUS[r]) || up.max; c += (1 - Math.pow(1 - up.rate, k)) / up.rate; } return c; };
+      const per = Math.ceil(1 / rsKeepChance('Bottom', rk)), keep = neck ? Math.ceil(climb(rk) + 1 / rsKeepChance('Necklace', rk)) : 0, rkName = rk.charAt(0).toUpperCase() + rk.slice(1);
+      const junk = (() => { const e = poolsFor('Bottom', rk).line1.find(x => /Max HP|Defense/.test(x.stat)) || poolsFor('Bottom', rk).line1[0]; return { stat: e.stat, value: e.value }; })();
+      const each = cmScore({ slot: 'Bottom', rank: rk, kind: bonus ? 'bonus' : 'regular', pity: 0, lines: [junk, junk, junk] }).s.ev * 1.5;
+      const aside = keep ? 'Keep about ' + rsAbout(keep) + ' aside to bring ' + neckName + ' up to ' + rkName + (out ? '' : ' (17 Dec)') + '. ' : '', start = keep ? 'Spend the rest on your worst item first' : 'Start with your worst item';
+      const r = { id, label, go: 'cubeCard', gain: 0 };
+      if (!has(id)) return Object.assign(r, { verdict: keep ? 'keep some' : dead ? 'spend' : 'save', what: dead ? 'On items whose ' + (bonus ? 'bonus ' : '') + 'lines do nothing' : 'On new items only', how: aside + (dead ? 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average.' : 'Your lines all count, so a ' + word + ' on them would mostly be wasted.') });
+      const h = H(id), free = Math.max(0, h - keep), n = Math.min(dead, Math.floor(free / per));
+      if (keep && h < keep) return Object.assign(r, { verdict: 'save', what: 'Keep them all for ' + neckName, how: 'Bringing it up to ' + rkName + ' with a good roll takes about ' + rsAbout(keep) + ' ' + word + 's on average, so you are still about ' + rsAbout(keep - h) + ' short.' });
+      if (!dead) return Object.assign(r, { verdict: 'save', what: 'Keep them for ' + (keep ? neckName + ' and other ' : '') + 'new items', how: 'Your lines all count, so a ' + word + ' on them would mostly be wasted. Only finish an item that is a few ' + word + 's from its rank-up.' });
+      if (n < 1) return Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: aside + 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average. Save until you can finish one.' });
+      return Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: n * each, what: 'Enough to fix about ' + plural(n, 'item') + ' with dead ' + (bonus ? 'bonus ' : '') + 'lines', how: aside + start + ', and stop on one great line or two fine ones. About ' + rsAbout(per) + ' ' + word + 's an item on average.' });
+    };
+    rows.push(cubeRow('bonus', true), cubeRow('cube', false));
+    // ----- star force scrolls -----
+    { const n = a.sf == null ? 15 : +a.sf, to = n < 17 ? 17 : n + 1, A = sfSum('armour', n, to), B = sfSum('accessory', n, to), per = Math.max(1, Math.round((A.sc + B.sc) / 2)), each = (8 * A.g + 6 * B.g) / 14;
+      const keep = neck ? Math.round(sfSum('accessory', 0, 17).sc) : 0, aside = keep ? 'Keep about ' + rsAbout(keep) + ' aside to take ' + neckName + ' to ★17' + (out ? '' : ' (17 Dec)') + '. ' : '';
+      const r = { id: 'sf', label: 'Star force scrolls', go: 'sfCard', gain: 0 }, risky = n >= 20;
+      if (!has('sf')) rows.push(Object.assign(r, { verdict: keep ? 'keep some' : risky ? 'save' : 'spend', what: risky ? 'On new items only' : 'Every item to ★' + to, how: aside + (risky ? 'Past ★20 a failed try can destroy the item.' : 'That takes about ' + rsAbout(per) + ' scrolls an item on average.') }));
+      else { const h = H('sf'), free = Math.max(0, h - keep), k = Math.min(14, Math.floor(free / per));
+        if (keep && h < keep) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them all for ' + neckName, how: 'Taking it to ★17 takes about ' + rsAbout(keep) + ' scrolls on average, so you are still about ' + rsAbout(keep - h) + ' short.' }));
+        else if (risky) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them for ' + (keep ? neckName + ' and other ' : '') + 'new items', how: 'Past ★20 a failed try can destroy the item, so only go on with scrolls you would not miss.' }));
+        else if (k < 1) rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: aside + 'One item to ★' + to + ' takes about ' + rsAbout(per) + ' scrolls on average. Save until you can finish one.' }));
+        else rows.push(Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: k * each, what: 'Enough to take about ' + plural(k, 'item') + ' to ★' + to, how: aside + (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + rsAbout(per) + ' scrolls an item on average.' })); } }
+    // ----- Medals of Honor: Ability rerolls -----
+    { const u = unitValues(V.vMix), ab = G.ab || {}, own = ab.lines && ab.lines.length && ab.lines.every(l => l.stat), ar = RAR.includes(a.ab) ? a.ab : 'unique', mid = (st, r) => { const x = ABILITY.POOL[st].r[r]; return x ? (x[0] + x[1]) / 2 : 0; };
+      let lines;
+      if (own) lines = ab.lines.map(l => ({ stat: l.stat, value: mid(l.stat, l.rar) }));
+      else { const live = ABILITY.STATS.filter(st => ABILITY.POOL[st].key && ABILITY.POOL[st].key !== 'expGain' && ABILITY.POOL[st].r[ar]).sort((x, y) => ABILITY.lineValue(y, mid(y, ar), u) - ABILITY.lineValue(x, mid(x, ar), u)); lines = []; for (let i = 0; i < (ab.slots || 6); i++) { const st = live[i % live.length]; lines.push({ stat: st, value: mid(st, ar) }); } }
+      const best = ABILITY.plan(lines, ab.level || 17, u, 2500)[0], r = { id: 'medal', label: 'Medals of Honor', go: 'hpCard', gain: 0 };
+      if (!best || best.ev < 1e-4 || best.pBetter < 1e-4) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them — your Ability lines are strong', how: 'Rerolling would rarely beat what you have.' }));
+      else { const sure = need(best.pBetter, 0.9) * best.cost, tail = own ? '' : ' Fill in “My Ability lines” on the Hero Power card for your own window.';
+        if (!has('medal')) rows.push(Object.assign(r, { verdict: 'spend', what: 'Ability rerolls on the Hero Power card', how: 'Nothing else needs them. A better line is almost sure within about ' + rsAbout(sure) + ' medals.' + tail }));
+        else { const n = Math.floor(H('medal') / best.cost), pUp = 1 - Math.pow(1 - best.pBetter, n), word = pUp >= 0.9 ? 'almost sure' : pUp >= 0.6 ? 'likely' : pUp >= 0.3 ? 'a fair chance' : 'a small chance';
+          if (n < 1) rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for a reroll yet', how: 'One reroll costs ' + best.cost + ' medals with the locks you need.' + tail }));
+          else rows.push(Object.assign(r, { verdict: 'spend', gain: pUp * best.ev / best.pBetter, what: 'Enough for about ' + plural(n, 'reroll') + ' — a better line is ' + word, how: 'Nothing else needs them, so there is no reason to sit on them. Almost sure takes about ' + rsAbout(sure) + ' medals.' + tail })); } } }
+    const also = [];
+    if (neck) also.push('<b>Epic and boss scrolls:</b> keep the next ones for ' + neckName + ' — it starts with ten empty slots.');
+    else also.push('<b>Epic and boss scrolls:</b> put them on as you get them — the Scrolling card says where.');
+    also.push('<b>Boss Raid tickets:</b> use them every week, they do not carry over.' + (neck ? ' General tickets go to Arkarium' + (out ? '' : ' once it opens on 17 Dec') + ', where ' + neckName + ' drops.' : ''));
+    also.push('<b>Journey tickets:</b> spend them as they come, lowest Attack line first.');
+    return { rows, also, known, neck, out };
+  }
+  function rsPaint() {
+    const R = rsCompute(), picked = R.rows.filter(r => G.rs[r.id] != null && G.rs[r.id] !== '');
+    const spend = picked.filter(r => r.gain > 0).sort((x, y) => y.gain - x.gain), top = spend[0];
+    const chip = v => '<span class="chip rs-' + (v === 'spend' ? 'spend' : v === 'save' ? 'save' : 'some') + '">' + (v === 'spend' ? 'spend now' : v === 'save' ? 'save' : 'keep some aside') + '</span>';
+    const order = spend.concat(R.rows.filter(r => !spend.includes(r)));
+    $('rsBody').innerHTML =
+      (top ? '<div class="answer"><div class="k">spend first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.label) + ': ' + esc(top.what.charAt(0).toLowerCase() + top.what.slice(1)) + '</div><div class="how">' + esc(top.how) + '</div><div style="margin-top:10px"><button class="primary rsgo" data-go="' + top.go + '">Show me how</button></div></div>'
+        : '<div class="answer"><div class="k">your resources</div><div class="what">' + (picked.length ? 'Nothing to spend right now — keep saving' : 'Pick what you hold to get your own plan') + '</div><div class="how">' + (picked.length ? 'The rows below say what each pile is waiting for.' : 'Until then, the rows below are the rule for someone like you.') + '</div></div>') +
+      '<ul class="rslist">' + order.filter(r => r !== top).map(r => '<li><div class="svt"><b>' + esc(r.label) + '</b> ' + chip(r.verdict) + '</div><div class="rsw">' + esc(r.what) + '</div><div class="note">' + esc(r.how) + '</div></li>').join('') + '</ul>' +
+      '<p class="note" style="margin-top:12px">' + R.also.join('<br>') + '</p>' +
+      '<p class="note" style="margin-top:10px">' + (R.known ? 'Worked out from your answers above' : 'Answer the questions under “What should I upgrade next?” and this uses your own stars and ranks') + '. Counts are averages, so luck moves them. Mesos are not counted yet.</p>';
+    $('rsBody').querySelectorAll('.rsgo').forEach(b => b.addEventListener('click', () => { const c = $(b.dataset.go); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  }
+  function rsInit() {
+    $('rsForm').innerHTML = RS_IN.map(x => '<label class="f"><span class="l">' + x[1] + '</span><select data-id="' + x[0] + '"><option value="">— pick —</option>' + x[2].map((v, i) => '<option value="' + v + '"' + (String(G.rs[x[0]]) === String(v) ? ' selected' : '') + '>' + (v === 0 ? 'None' : i === x[2].length - 1 ? rsNum(v) + ' or more' : 'About ' + rsNum(v)) + '</option>').join('') + '</select></label>').join('') +
+      '<label class="f"><span class="l">Necklace 2 (new slot, 17 Dec)</span><select data-id="neck"><option value="no">Not yet</option><option value="done"' + (G.rs.neck === 'done' ? ' selected' : '') + '>I have it and upgraded it</option></select></label>';
+    $('rsForm').querySelectorAll('select').forEach(el => el.addEventListener('input', () => { G.rs[el.dataset.id] = el.value; persist(); rsPaint(); }));
+  }
+
   function recompute() {
     setup();
-    svPaint(); cubeGeneral(); ckRun(); cmCache = {}; cmPaint(); sfPaint(); scPaint(); itPaint(); bsPaint(); jnPaint(); hpPaint(); artPaint(); coPaint(); cmpRender();
+    svPaint(); rsPaint(); cubeGeneral(); ckRun(); cmCache = {}; cmPaint(); sfPaint(); scPaint(); itPaint(); bsPaint(); jnPaint(); hpPaint(); artPaint(); coPaint(); cmpRender();
     $('foot').innerHTML = 'Valued for breakthrough (chapter ' + S.T.chapter + ' with 15 monsters up) and the chapter ' + S.T.chapter + ' boss with the ' + esc(S.modelName) + (V.vMix.generic ? ' — skill-level, cooldown and buff lines are estimates for this job' : '') + '. Odds and rates are the game\'s own tables. Your picks stay in this browser only. Built by Verliefd · ' + esc(DATA.guild.asOf.split('-').reverse().join('/')) + ' roster from MapleIdle.gg.';
   }
 
@@ -4289,7 +4400,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // each member has a link of their own: …#name opens their page
   function hallHash() { const h = decodeURIComponent((location.hash || '').replace(/^#/, '')).toLowerCase(); if (!h) return false; const m = ROSTER.find(x => x.name.toLowerCase() === h); if (!m) return false; if (G.view !== 'me' || G.who !== m.name) hallEnter(m.name); return true; }
   window.addEventListener('hashchange', () => { if (!hallHash() && !location.hash && G.view === 'me') hallShow('hall'); });
-  renderWho(); whoNote(); setup(); cubeInit(); sfInit(); scInit(); jnInit(); hpInit(); hpQuickInit(); itInit(); bsInit(); coInit();
+  renderWho(); whoNote(); setup(); cubeInit(); sfInit(); scInit(); jnInit(); hpInit(); hpQuickInit(); itInit(); bsInit(); coInit(); rsInit();
   recompute();
   hallInit();
 })();
@@ -4302,13 +4413,17 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   const day = d => { const x = new Date(d + 'T00:00:00'); return MON[x.getMonth()] + ' ' + x.getDate(); };
   const left = d => Math.ceil((new Date(d + 'T23:59:59') - new Date()) / 864e5);
   function paint(D, box, sfx) {
-    const P = D.plan;
+    const P = D.plan, W = D.spendOrSave;   // the middle panel: the spend-or-save card when the file has one, else the update plan
     const news = (D.news || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, sfx ? 4 : 2);
     const g = D.guild;
     box.innerHTML =
       '<div class="hs" id="hsNews' + sfx + '"><h4>' + (D.newsAll ? '<a target="_blank" rel="noopener" href="' + esc(D.newsAll) + '">Maple news ↗</a>' : 'Maple news') + '</h4>' + news.map(n => '<a class="nw" target="_blank" rel="noopener" href="' + esc(n.url) + '"><i>' + esc(day(n.date)) + '</i>' + esc(n.title) + '</a>').join('') +
         '</div>' +
-      (P ? '<div class="hs" id="hsPlan' + sfx + '"><h4>' + (P.url ? '<a target="_blank" rel="noopener" href="' + esc(P.url) + '">' + esc(P.title) + ' ↗</a>' : esc(P.title)) + '</h4><ol class="st">' + (P.steps || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+      (W ? '<div class="hs" id="hsPlan' + sfx + '"><h4>' + (W.url ? '<a target="_blank" rel="noopener" href="' + esc(W.url) + '">' + esc(W.title) + ' ↗</a>' : esc(W.title)) + '</h4><div class="ss">' +
+        '<div class="sv"><b>Save</b>' + (W.saveFor ? ' <i>' + esc(W.saveFor) + '</i>' : '') + '<span>' + (W.save || []).map(esc).join(' · ') + '</span></div>' +
+        '<div class="sp"><b>Spend</b>' + (W.spendWhen ? ' <i>' + esc(W.spendWhen) + '</i>' : '') + '<span>' + (W.spend || []).map(esc).join(' · ') + '</span></div></div>' +
+        (W.note ? '<div class="pi">' + esc(W.note) + '</div>' : '') + '</div>' :
+      P ? '<div class="hs" id="hsPlan' + sfx + '"><h4>' + (P.url ? '<a target="_blank" rel="noopener" href="' + esc(P.url) + '">' + esc(P.title) + ' ↗</a>' : esc(P.title)) + '</h4><ol class="st">' + (P.steps || []).map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
         (P.note ? '<div class="pi">' + esc(P.note) + '</div>' : '') + '</div>' : '') +
       (g ? '<div class="hs" id="hsRank' + sfx + '"><div class="rk"><b>#' + esc(g.rank) + '</b></div>' +
         (g.above ? '<div>' + esc(g.above.gap) + ' behind</div>' : '') + '</div>' : '') +
