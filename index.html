@@ -277,6 +277,7 @@ ol.svlist li { margin-top: 10px; padding-left: 2px; }
 ol.svlist .svt { font-size: 15px; }
 ol.svlist .note { margin: 3px 0 6px; }
 ol.svlist button { padding: 4px 10px; font-size: 12.5px; }
+.note.rsrule { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 6px; }
 ul.rslist { list-style: none; margin: 12px 0 0; padding: 0; }
 ul.rslist li { padding: 10px 0; border-top: 1px solid var(--line); }
 ul.rslist .svt { font-size: 15px; } ul.rslist .rsw { font-size: 14.5px; margin-top: 2px; } ul.rslist .note { margin: 3px 0 0; }
@@ -552,6 +553,7 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
   <div class="card" id="rsCard">
     <h2>My resources: spend or save?</h2>
     <p class="note" style="margin-top:4px">Pick roughly what you hold. You get what to spend first, what to keep aside, and what each pile is enough for.</p>
+    <p class="note rsrule"><b>Bonus cubes are the scarcest thing you own.</b> The weekly shop sells only 3, so buy those every week, and in an event spend your event points on bonus cubes before anything else. Log-in events give cubes, never bonus cubes.</p>
     <div class="bsgrid" id="rsForm" style="margin-top:8px"></div>
     <div id="rsBody" style="margin-top:12px"></div>
   </div>
@@ -4185,26 +4187,29 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       const per = Math.ceil(1 / rsKeepChance('Bottom', rk)), keep = neck ? Math.ceil(climb(rk) + 1 / rsKeepChance('Necklace', rk)) : 0, rkName = rk.charAt(0).toUpperCase() + rk.slice(1);
       const junk = (() => { const e = poolsFor('Bottom', rk).line1.find(x => /Max HP|Defense/.test(x.stat)) || poolsFor('Bottom', rk).line1[0]; return { stat: e.stat, value: e.value }; })();
       const each = cmScore({ slot: 'Bottom', rank: rk, kind: bonus ? 'bonus' : 'regular', pity: 0, lines: [junk, junk, junk] }).s.ev * 1.5;
-      const aside = keep ? 'Keep about ' + rsAbout(keep) + ' aside to bring ' + neckName + ' up to ' + rkName + (out ? '' : ' (17 Dec)') + '. ' : '', start = keep ? 'Spend the rest on your worst item first' : 'Start with your worst item';
+      // dead lines first: a good roll there counts at once and at the rank the item already has; a new necklace has to climb the ranks before its lines are as big
+      const weeks = n => bonus ? ' (about ' + plural(Math.max(1, Math.ceil(n / 3)), 'week') + ' of the weekly shop)' : '';
+      const neckNeed = 'Bringing ' + neckName + ' up to ' + rkName + ' with a good roll takes about ' + rsAbout(keep) + ' ' + word + 's on average';
       const r = { id, label, go: 'cubeCard', gain: 0 };
-      if (!has(id)) return Object.assign(r, { verdict: keep ? 'keep some' : dead ? 'spend' : 'save', what: dead ? 'On items whose ' + (bonus ? 'bonus ' : '') + 'lines do nothing' : 'On new items only', how: aside + (dead ? 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average.' : 'Your lines all count, so a ' + word + ' on them would mostly be wasted.') });
-      const h = H(id), free = Math.max(0, h - keep), n = Math.min(dead, Math.floor(free / per));
-      if (keep && h < keep) return Object.assign(r, { verdict: 'save', what: 'Keep them all for ' + neckName, how: 'Bringing it up to ' + rkName + ' with a good roll takes about ' + rsAbout(keep) + ' ' + word + 's on average, so you are still about ' + rsAbout(keep - h) + ' short.' });
-      if (!dead) return Object.assign(r, { verdict: 'save', what: 'Keep them for ' + (keep ? neckName + ' and other ' : '') + 'new items', how: 'Your lines all count, so a ' + word + ' on them would mostly be wasted. Only finish an item that is a few ' + word + 's from its rank-up.' });
-      if (n < 1) return Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: aside + 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average. Save until you can finish one.' });
-      return Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: n * each, what: 'Enough to fix about ' + plural(n, 'item') + ' with dead ' + (bonus ? 'bonus ' : '') + 'lines', how: aside + start + ', and stop on one great line or two fine ones. About ' + rsAbout(per) + ' ' + word + 's an item on average.' });
+      if (!has(id)) return Object.assign(r, { verdict: dead ? 'spend' : 'save', what: dead ? 'Items whose ' + (bonus ? 'bonus ' : '') + 'lines do nothing come first' : keep ? 'Keep them for ' + neckName : 'On new items only', how: (dead ? 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average' + weeks(per) + '. ' + (keep ? neckName + ' comes after that. ' : '') : 'Your lines all count, so a ' + word + ' on them would mostly be wasted. ') + (keep && !dead ? neckNeed + '.' : '') });
+      const h = H(id), n = Math.min(dead, Math.floor(h / per)), left = h - n * per;
+      if (!dead && keep) return Object.assign(r, { verdict: 'save', what: 'Keep them for ' + neckName + (out ? '' : ' (17 Dec)'), how: 'Your lines all count, so a ' + word + ' on them would mostly be wasted. ' + neckNeed + (h >= keep ? ', and you have that.' : ', so you are still about ' + rsAbout(keep - h) + ' short' + weeks(keep - h) + '.') });
+      if (!dead) return Object.assign(r, { verdict: 'save', what: 'Keep them for new items', how: 'Your lines all count, so a ' + word + ' on them would mostly be wasted. Only finish an item that is a few ' + word + 's from its rank-up.' });
+      if (n < 1) return Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: 'A good roll takes about ' + rsAbout(per) + ' ' + word + 's an item on average' + weeks(per - h) + '. Save until you can finish one.' });
+      const after = !keep ? '' : n < dead ? ' ' + neckName + ' comes after your dead lines.' : left >= keep ? ' What is left covers ' + neckName + ' (about ' + rsAbout(keep) + ').' : ' Keep what is left for ' + neckName + ': it takes about ' + rsAbout(keep) + '.';
+      return Object.assign(r, { verdict: 'spend', gain: n * each, what: 'Enough to fix about ' + plural(n, 'item') + ' with dead ' + (bonus ? 'bonus ' : '') + 'lines', how: 'Worst item first, and stop on one great line or two fine ones. About ' + rsAbout(per) + ' ' + word + 's an item on average.' + after });
     };
     rows.push(cubeRow('bonus', true), cubeRow('cube', false));
     // ----- star force scrolls -----
     { const n = a.sf == null ? 15 : +a.sf, to = n < 17 ? 17 : n + 1, A = sfSum('armour', n, to), B = sfSum('accessory', n, to), per = Math.max(1, Math.round((A.sc + B.sc) / 2)), each = (8 * A.g + 6 * B.g) / 14;
-      const keep = neck ? Math.round(sfSum('accessory', 0, 17).sc) : 0, aside = keep ? 'Keep about ' + rsAbout(keep) + ' aside to take ' + neckName + ' to ★17' + (out ? '' : ' (17 Dec)') + '. ' : '';
+      const N0 = sfSum('accessory', 0, 17), neckFirst = neck && N0.sc > 0 && per > 0 && N0.g / N0.sc >= each / per, keep = neckFirst ? Math.round(N0.sc) : 0, aside = keep ? 'Keep about ' + rsAbout(keep) + ' aside to take ' + neckName + ' to ★17' + (out ? '' : ' (17 Dec)') + '. ' : '';
       const r = { id: 'sf', label: 'Star force scrolls', go: 'sfCard', gain: 0 }, risky = n >= 20;
       if (!has('sf')) rows.push(Object.assign(r, { verdict: keep ? 'keep some' : risky ? 'save' : 'spend', what: risky ? 'On new items only' : 'Every item to ★' + to, how: aside + (risky ? 'Past ★20 a failed try can destroy the item.' : 'That takes about ' + rsAbout(per) + ' scrolls an item on average.') }));
       else { const h = H('sf'), free = Math.max(0, h - keep), k = Math.min(14, Math.floor(free / per));
         if (keep && h < keep) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them all for ' + neckName, how: 'Taking it to ★17 takes about ' + rsAbout(keep) + ' scrolls on average, so you are still about ' + rsAbout(keep - h) + ' short.' }));
         else if (risky) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them for ' + (keep ? neckName + ' and other ' : '') + 'new items', how: 'Past ★20 a failed try can destroy the item, so only go on with scrolls you would not miss.' }));
         else if (k < 1) rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for one item yet', how: aside + 'One item to ★' + to + ' takes about ' + rsAbout(per) + ' scrolls on average. Save until you can finish one.' }));
-        else rows.push(Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: k * each, what: 'Enough to take about ' + plural(k, 'item') + ' to ★' + to, how: aside + (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + rsAbout(per) + ' scrolls an item on average.' })); } }
+        else rows.push(Object.assign(r, { verdict: keep ? 'keep some' : 'spend', gain: k * each, what: 'Enough to take about ' + plural(k, 'item') + ' to ★' + to, how: aside + (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + rsAbout(per) + ' scrolls an item on average.' + (neck && !neckFirst ? ' Your own items first — a scroll does more there; ' + neckName + ' to ★17 takes about ' + rsAbout(N0.sc) + ' after that.' : '') })); } }
     // ----- Medals of Honor: Ability rerolls -----
     { const u = unitValues(V.vMix), ab = G.ab || {}, own = ab.lines && ab.lines.length && ab.lines.every(l => l.stat), ar = RAR.includes(a.ab) ? a.ab : 'unique', mid = (st, r) => { const x = ABILITY.POOL[st].r[r]; return x ? (x[0] + x[1]) / 2 : 0; };
       let lines;
@@ -4213,10 +4218,10 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       const best = ABILITY.plan(lines, ab.level || 17, u, 2500)[0], r = { id: 'medal', label: 'Medals of Honor', go: 'hpCard', gain: 0 };
       if (!best || best.ev < 1e-4 || best.pBetter < 1e-4) rows.push(Object.assign(r, { verdict: 'save', what: 'Keep them — your Ability lines are strong', how: 'Rerolling would rarely beat what you have.' }));
       else { const sure = need(best.pBetter, 0.9) * best.cost, tail = own ? '' : ' Fill in “My Ability lines” on the Hero Power card for your own window.';
-        if (!has('medal')) rows.push(Object.assign(r, { verdict: 'spend', what: 'Ability rerolls on the Hero Power card', how: 'Nothing else needs them. A better line is almost sure within about ' + rsAbout(sure) + ' medals.' + tail }));
+        if (!has('medal')) rows.push(Object.assign(r, { verdict: 'spend', what: 'Ability rerolls on the Hero Power card', how: 'They keep coming from monsters and nothing else needs them. A better line is almost sure within about ' + rsAbout(sure) + ' medals.' + tail }));
         else { const n = Math.floor(H('medal') / best.cost), pUp = 1 - Math.pow(1 - best.pBetter, n), word = pUp >= 0.9 ? 'almost sure' : pUp >= 0.6 ? 'likely' : pUp >= 0.3 ? 'a fair chance' : 'a small chance';
           if (n < 1) rows.push(Object.assign(r, { verdict: 'save', what: 'Not enough for a reroll yet', how: 'One reroll costs ' + best.cost + ' medals with the locks you need.' + tail }));
-          else rows.push(Object.assign(r, { verdict: 'spend', gain: pUp * best.ev / best.pBetter, what: 'Enough for about ' + plural(n, 'reroll') + ' — a better line is ' + word, how: 'Nothing else needs them, so there is no reason to sit on them. Almost sure takes about ' + rsAbout(sure) + ' medals.' + tail })); } } }
+          else rows.push(Object.assign(r, { verdict: 'spend', gain: pUp * best.ev / best.pBetter, what: 'Enough for about ' + plural(n, 'reroll') + ' — a better line is ' + word, how: 'They keep coming from monsters and nothing else needs them, so there is no reason to sit on them. Almost sure takes about ' + rsAbout(sure) + ' medals.' + tail })); } } }
     const also = [];
     if (neck) also.push('<b>Epic and boss scrolls:</b> keep the next ones for ' + neckName + ' — it starts with ten empty slots.');
     else also.push('<b>Epic and boss scrolls:</b> put them on as you get them — the Scrolling card says where.');
@@ -4227,12 +4232,12 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function rsPaint() {
     const R = rsCompute(), picked = R.rows.filter(r => G.rs[r.id] != null && G.rs[r.id] !== '');
     const spend = picked.filter(r => r.gain > 0).sort((x, y) => y.gain - x.gain), top = spend[0];
-    const chip = v => '<span class="chip rs-' + (v === 'spend' ? 'spend' : v === 'save' ? 'save' : 'some') + '">' + (v === 'spend' ? 'spend now' : v === 'save' ? 'save' : 'keep some aside') + '</span>';
+    const chip = (v, r) => '<span class="chip rs-' + (v === 'spend' ? 'spend' : v === 'save' ? 'save' : 'some') + '">' + (v === 'spend' ? 'spend now' : v === 'save' ? 'save' : 'keep some aside') + (r.id === 'bonus' ? ' · scarcest' : '') + '</span>';
     const order = spend.concat(R.rows.filter(r => !spend.includes(r)));
     $('rsBody').innerHTML =
       (top ? '<div class="answer"><div class="k">spend first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.label) + ': ' + esc(top.what.charAt(0).toLowerCase() + top.what.slice(1)) + '</div><div class="how">' + esc(top.how) + '</div><div style="margin-top:10px"><button class="primary rsgo" data-go="' + top.go + '">Show me how</button></div></div>'
         : '<div class="answer"><div class="k">your resources</div><div class="what">' + (picked.length ? 'Nothing to spend right now — keep saving' : 'Pick what you hold to get your own plan') + '</div><div class="how">' + (picked.length ? 'The rows below say what each pile is waiting for.' : 'Until then, the rows below are the rule for someone like you.') + '</div></div>') +
-      '<ul class="rslist">' + order.filter(r => r !== top).map(r => '<li><div class="svt"><b>' + esc(r.label) + '</b> ' + chip(r.verdict) + '</div><div class="rsw">' + esc(r.what) + '</div><div class="note">' + esc(r.how) + '</div></li>').join('') + '</ul>' +
+      '<ul class="rslist">' + order.filter(r => r !== top).map(r => '<li><div class="svt"><b>' + esc(r.label) + '</b> ' + chip(r.verdict, r) + '</div><div class="rsw">' + esc(r.what) + '</div><div class="note">' + esc(r.how) + '</div></li>').join('') + '</ul>' +
       '<p class="note" style="margin-top:12px">' + R.also.join('<br>') + '</p>' +
       '<p class="note" style="margin-top:10px">' + (R.known ? 'Worked out from your answers above' : 'Answer the questions under “What should I upgrade next?” and this uses your own stars and ranks') + '. Counts are averages, so luck moves them. Mesos are not counted yet.</p>';
     $('rsBody').querySelectorAll('.rsgo').forEach(b => b.addEventListener('click', () => { const c = $(b.dataset.go); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
