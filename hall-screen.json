@@ -1,0 +1,59 @@
+{
+  "updated": "2026-12-11",
+  "discord": "https://discord.gg/BfPfB3erwG",
+  "guild": {
+    "server": "Luna 1",
+    "rank": 10,
+    "cp": "329AA 866T",
+    "above": {
+      "name": "Icarus",
+      "rank": 9,
+      "cp": "364AA 900T",
+      "gap": "35AA 34T"
+    },
+    "below": {
+      "name": "Dusk",
+      "rank": 11,
+      "cp": "299AA 726T",
+      "gap": "30AA 140T"
+    },
+    "source": "https://mapleidle.gg/guild?server=luna-1"
+  },
+  "news": [
+    {
+      "date": "2026-12-10",
+      "tag": "Patch",
+      "title": "December 17 update preview",
+      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+    },
+    {
+      "date": "2026-12-06",
+      "tag": "Event",
+      "title": "Boss raid Burning Time until Dec 20",
+      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6676&thread=3587711"
+    },
+    {
+      "date": "2026-12-02",
+      "tag": "Event",
+      "title": "Anniversary events until Dec 16",
+      "url": "https://forum.nexon.com/maplestoryidle/"
+    },
+    {
+      "date": "2026-12-09",
+      "tag": "Notice",
+      "title": "Nexon platform maintenance",
+      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6653&thread=3600043"
+    }
+  ],
+  "newsAll": "https://forum.nexon.com/maplestoryidle/",
+  "plan": {
+    "title": "Dec 17 update: Necklace 2",
+    "steps": [
+      "Save your cubes and star force scrolls",
+      "Save spare Boss Raid tickets for Arkarium",
+      "Farm Arkarium, star force the necklace, then cube it"
+    ],
+    "note": "Arkarium opens after the Chapter 34 boss",
+    "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+  }
+}
