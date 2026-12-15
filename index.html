@@ -497,6 +497,53 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
 .hscreen .pi { display: none; }
 .hs .pi { margin-top: .35em; text-align: center; font-size: .9em; color: #cdf5fb; }
 @media (max-width: 899px) { .hsbelow .hs ol.st { flex-direction: column; } .hsbelow .hs ol.st li { text-align: left; } }
+/* ---- character stat card, drawn after the game's own stat screen (15 Dec 2026) ---- */
+.stwrap { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 18px; align-items: start; margin-top: 6px; }
+@media (max-width: 760px) { .stwrap { grid-template-columns: 1fr; } .stgame { max-width: 380px; margin: 0 auto; width: 100%; } }
+.stgame { border-radius: 18px; overflow: hidden; background: #fff; border: 3px solid #fff; box-shadow: 0 0 0 2px #c9c3b6, 0 8px 18px rgba(60, 40, 70, .22); }
+.stsky { position: relative; height: 220px; overflow: hidden;
+  background: radial-gradient(60px 26px at 18% 30%, rgba(255,255,255,.95), transparent 70%), radial-gradient(90px 34px at 30% 24%, rgba(255,255,255,.85), transparent 70%),
+    radial-gradient(120px 40px at 82% 48%, rgba(255,255,255,.9), transparent 70%), radial-gradient(80px 30px at 70% 40%, rgba(255,255,255,.8), transparent 70%),
+    radial-gradient(160px 50px at 25% 92%, rgba(255,255,255,.95), transparent 70%), radial-gradient(140px 46px at 80% 96%, rgba(255,255,255,.9), transparent 70%),
+    linear-gradient(#5aa9e6, #8cc7f0 55%, #cfe7f8); }
+.stsky .island { position: absolute; left: 50%; bottom: 26px; width: 170px; transform: translateX(-50%); }
+.stsky .who { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%) scale(1.45); transform-origin: 50% 100%; image-rendering: pixelated; }
+.stsky .who .chr { margin: 0 auto; }
+.stsky .who svg { display: block; }
+.stsky .nm { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 8px; background: rgba(27, 42, 85, .82); color: #fff; font-weight: 700; font-size: 13px; }
+.stbody { background: #fff; border-radius: 18px 18px 0 0; margin-top: -16px; position: relative; padding: 14px 14px 8px; }
+.stcp { display: flex; justify-content: space-between; align-items: center; border-radius: 999px; padding: 8px 18px; color: #fff; font-weight: 700; font-size: 18px;
+  background: linear-gradient(100deg, #2a2a2e 0 38%, #4b4b50 38% 40%, #36363b 40%); box-shadow: inset 0 0 0 2px #77777e, 0 0 0 2px #2a2a2e; }
+.stcp span:first-child { color: #c9c9cf; font-weight: 600; font-size: 15px; }
+.strow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 7px 2px 6px; border-bottom: 1px solid #ececec; cursor: pointer; }
+.strow:last-child { border-bottom: 0; }
+.strow:hover, .strow.sel { background: #f4f8fd; }
+.strow .sn { color: #8d8d93; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.strow .sv { color: #2b2b30; font-weight: 700; font-size: 16px; text-align: right; }
+.strow .sv.guess { color: #9a9aa2; font-weight: 600; }
+.strow .tags { grid-column: 1 / -1; display: flex; gap: 4px; flex-wrap: wrap; }
+.rt { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; border: 1px solid transparent; white-space: nowrap; }
+.rt.best { background: #ffd76a; color: #5a3d00; border-color: #e0a92a; }
+.rt.great { background: #d6f2da; color: #1d6b2b; border-color: #9fd6a8; }
+.rt.good { background: #dcefff; color: #1f5a8c; border-color: #a9cdee; }
+.rt.some { background: #efe9f6; color: #5c4a78; border-color: #d3c6e6; }
+.rt.skip { background: #f1f1f1; color: #8a8a8a; border-color: #dcdcdc; }
+.rt.info, .rt.derived { background: #fff; color: #9a9aa2; border-color: #e2e2e2; }
+.ptag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #1b2a55; color: #fff; border: 0; cursor: pointer; }
+.ptag.all { background: #14808f; } .ptag.hunt { background: #3f8a3a; } .ptag.boss { background: #a3372f; } .ptag.pq { background: #7350b3; } .ptag.pvp { background: #b0631a; } .ptag.surv, .ptag.farm, .ptag.none { background: #8a8f9c; cursor: default; }
+.stside h3 { margin-bottom: 6px; }
+.stdet { border: 2px solid #ead9ad; border-radius: 12px; padding: 12px 14px; background: #fffdf6; }
+.stdet .t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 18px; font-weight: 800; color: #2c3340; }
+.stdet p { margin-top: 8px; line-height: 1.55; }
+.stdet ul { margin: 8px 0 0 18px; line-height: 1.55; }
+.stdet li { margin-top: 4px; }
+.stdet .you { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #e9f6f8; border: 1px solid #b8e0e6; }
+.stlegend { margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.stmore .strow { grid-template-columns: minmax(0, 1fr) auto; }
+.stmore .stlist { border: 2px solid #ead9ad; border-radius: 12px; background: #fff; padding: 4px 12px; margin-top: 8px; }
+.stmore .strow .why { grid-column: 1 / -1; display: none; color: #4a4f5c; font-size: 13px; line-height: 1.5; padding: 2px 0 4px; }
+.stmore .strow.sel .why { display: block; }
+.stin { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 12px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -530,6 +577,22 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
     <details class="fold" id="adjust"><summary>Adjust what we assume about you</summary>
       <p class="note" style="margin-top:8px">Only the numbers below change the advice. Your character screen has them; pick the nearest.</p>
       <div class="pick" id="adjForm"></div>
+    </details>
+  </div>
+
+  <div class="card" id="statCard">
+    <h2>Your character</h2>
+    <div class="stwrap">
+      <div class="stgame" id="stGame"></div>
+      <div class="stside" id="stSide"></div>
+    </div>
+    <details class="fold stmore" id="stMore"><summary>All your other stats: which are good and which preset they are for</summary>
+      <div class="stlist" id="stMoreList"></div>
+    </details>
+    <details class="fold" id="stOwn"><summary>My own numbers: copy them from your character screen</summary>
+      <p class="note" style="margin-top:8px">Type them as the game shows them (815M 323K, 208.1%, 68,682). Crit rate, crit damage, attack speed, damage, final damage and min/max also update the advice on the rest of the page. Saved on this device.</p>
+      <div class="stin" id="stIn"></div>
+      <div class="row" style="margin-top:10px"><button id="stClear">Clear my numbers</button></div>
     </details>
   </div>
 
@@ -4270,6 +4333,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     $('meHead').insertAdjacentHTML('beforeend', '<span class="note" style="margin-left:auto">Your answers and changes are saved on this device.</span>');
     recPaint();
     prePaint();
+    statPaint();
   }
   function hallShow(v) { G.view = v; persist(); document.body.dataset.view = v; try { const m = ROSTER.find(x => x.name === G.who), want = v === 'me' && m ? '#' + m.name.toLowerCase() : ''; if ((location.hash || '') !== want) history.replaceState(null, '', want || location.pathname + location.search); } catch (e) {} if (v === 'hall') hallPaint(); else hallHead(); window.scrollTo(0, 0); }
   function hallEnter(name) {
@@ -4290,6 +4354,145 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // each member has a link of their own: …#name opens their page
   function hallHash() { const h = decodeURIComponent((location.hash || '').replace(/^#/, '')).toLowerCase(); if (!h) return false; const m = ROSTER.find(x => x.name.toLowerCase() === h); if (!m) return false; if (G.view !== 'me' || G.who !== m.name) hallEnter(m.name); return true; }
   window.addEventListener('hashchange', () => { if (!hallHash() && !location.hash && G.view === 'me') hallShow('hall'); });
+  // ================= Character stat card: looks like the game's own stat screen, with a verdict on each stat =================
+  // r = how good the stat is for damage: best / great / good / some (only in some content) / skip / info (nothing to chase).
+  // p = which presets it is for (tags open that preset in "Presets: what to wear where").
+  const ST_PRE = { all: ['All presets'], hunt: ['Hunting', 'chapter', 'hunt'], boss: ['Bossing', 'wb'], pq: ['Party Quest', 'pq'], pvp: ['PvP', 'arena'], surv: ['Survival only'], farm: ['Farming only'], none: ['No preset'] };
+  const ST_RATE = { best: 'Best', great: 'Great', good: 'Good', some: 'Sometimes', skip: 'Skip', info: 'Grows by itself', derived: 'From main stat' };
+  const ST_TOP = [
+    { k: 'attack', n: 'Attack', r: 'great', p: ['all'], f: 'big', why: 'Every hit starts from this number. It climbs by itself as you level and upgrade gear, so chase the % stats below (crit damage, final damage, damage) rather than flat Attack lines.' },
+    { k: 'defense', n: 'Defense', r: 'skip', p: ['surv'], f: 'int', why: 'Only lowers the damage you take. It adds no damage at all. If you are not dying, ignore it and never spend upgrades on it.' },
+    { k: 'hp', n: 'Max HP', r: 'skip', p: ['surv'], f: 'big', why: 'Keeps you alive and adds no damage. Hero’s Journey hands you HP on every node anyway, so never pick it over a damage line.' },
+    { k: 'mp', n: 'Max MP', r: 'skip', p: ['none'], f: 'int', why: 'You only need enough to keep casting your skills. Never take it on gear.' },
+    { k: 'critRate', n: 'Critical Rate', r: 'best', p: ['all'], f: 'pct', why: 'crit' },
+    { k: 'critDamage', n: 'Critical Damage', r: 'best', p: ['all'], f: 'pct', why: 'Every crit hits harder. Once you are at 100% crit rate every single hit gets the full bonus, which is why it sits near the top of every damage preset.' },
+    { k: 'attackSpeed', n: 'Attack Speed', r: 'great', p: ['hunt'], f: 'pct', why: 'More hits per second, so more of everything. It counts most while hunting, where basic attacks do the work. With the Glove artifact it also raises your max damage, and with the Heart bottle every 3% above 60% adds final damage.' },
+  ];
+  const ST_MORE = [
+    { k: 'main', n: 'main', r: 'great', p: ['all'], f: 'int', why: 'Your class’s main stat raises all your damage (it becomes Stat Prop. Damage). The other three of STR, DEX, INT and LUK do almost nothing for you.' },
+    { k: 'statProp', n: 'Stat Prop. Damage', r: 'derived', p: ['all'], f: 'pct', why: 'This is your main stat turned into damage. You can’t put it on gear; raise your main stat instead.' },
+    { k: 'mpRec', n: 'MP Recovery Per Sec', r: 'skip', p: ['none'], f: 'int', why: 'Only matters if you run out of MP. Never take it on gear.' },
+    { k: 'dmgTaken', n: 'Damage Taken Decrease', r: 'skip', p: ['surv'], f: 'pct', why: 'Lowers damage you take. No damage for you.' },
+    { k: 'damage', n: 'Damage', r: 'good', p: ['all'], f: 'pct', why: 'Raises everything, but everyone already has a lot of it, so one more line adds less than a crit damage, final damage or damage amplification line.' },
+    { k: 'damageAmp', n: 'Damage Amplification', r: 'great', p: ['all'], f: 'pct', why: 'Works like Damage but is counted on its own, and you have far less of it, so each point goes much further.' },
+    { k: 'basicDmg', n: 'Basic Attack Damage', r: 'good', p: ['hunt'], f: 'pct', why: 'Only your basic attacks. Strong while hunting, where basic attacks hit lots of monsters. The Ring of Cycles adds to it from your crit rate.' },
+    { k: 'skillDmg', n: 'Skill Damage', r: 'good', p: ['boss'], f: 'pct', why: 'Only your skills. Worth more on bosses, and for classes whose skills do most of their damage.' },
+    { k: 'defPen', n: 'Defense Penetration', r: 'great', p: ['boss', 'pq'], f: 'pct', why: 'Bosses and late chapters have high defense; this ignores part of it. A top stat in every boss preset.' },
+    { k: 'bossDmg', n: 'Boss Monster Damage', r: 'great', p: ['boss', 'pq'], f: 'pct', why: 'More damage on bosses only. The first stat in every boss preset; does nothing while hunting.' },
+    { k: 'normalDmg', n: 'Normal Monster Damage', r: 'great', p: ['hunt', 'pq'], f: 'pct', why: 'More damage on normal monsters only. The first damage stat while hunting and in breakthrough; does nothing on bosses.' },
+    { k: 'sed', n: 'Status Effect Damage', r: 'some', p: ['none'], f: 'pct', why: 'Only counts if your class or companions put poison, burn or similar on monsters.' },
+    { k: 'accuracy', n: 'Accuracy', r: 'some', p: ['pvp'], f: 'int', why: 'Arena and other player fights. In chapters you only need enough to hit; past that it does nothing.' },
+    { k: 'evasion', n: 'Evasion', r: 'some', p: ['pvp'], f: 'int', why: 'Arena and other player fights only.' },
+    { k: 'minMult', n: 'Min Damage Multiplier', r: 'great', p: ['boss'], f: 'pct', why: 'Every hit lands somewhere between min and max. Raising min lifts your weakest hits; once min catches up with max, raise max instead. In every boss preset.' },
+    { k: 'maxMult', n: 'Max Damage Multiplier', r: 'great', p: ['boss'], f: 'pct', why: 'Raises the top of every hit, and lets min climb higher too. In every boss preset.' },
+    { k: 'exp', n: 'EXP Gain', r: 'great', p: ['hunt'], f: 'pct', why: 'Levels you up faster. No damage, but it is the first stat while hunting, because levels are what make you stronger long term.' },
+    { k: 'meso', n: 'Meso Drop', r: 'some', p: ['farm'], f: 'pct', why: 'More mesos for star force and cubes. No damage; only wear it in a farming set.' },
+    { k: 'finalDamage', n: 'Final Damage', r: 'best', p: ['all'], f: 'pct', why: 'Multiplies everything at the very end, so every point counts in full. In every damage preset.' },
+    { k: 'debuff', n: 'Debuff Tolerance', r: 'skip', p: ['surv'], f: 'int', why: 'Shrugs off debuffs. Only matters in content that debuffs you.' },
+    { k: 'targets', n: 'Basic Attack Target Increase', r: 'best', p: ['hunt'], f: 'int', why: 'Each basic attack hits more monsters at once. The biggest jump there is for clearing waves and breakthrough. Does nothing on a single boss.' },
+    { k: 'cdPct', n: 'Skill Cooldown Decrease', r: 'good', p: ['all'], f: 'pct', why: 'Your skills come back sooner. Worth most for classes with big cooldown skills and buffs.' },
+    { k: 'cdSec', n: 'Skill Cooldown Decrease (sec)', r: 'good', p: ['all'], f: 'sec', why: 'Whole seconds off every skill cooldown. Stronger than it looks on short cooldowns.' },
+    { k: 'msLv', n: 'Main Stat Per 1 Level', r: 'info', p: ['all'], f: 'int', why: 'Grows on its own as you level. Nothing to chase.' },
+    { k: 'msPct4', n: 'Main Stat % Per 4 Levels', r: 'info', p: ['all'], f: 'pct', why: 'Grows on its own as you level. Nothing to chase.' },
+    { k: 'job3', n: '3rd Job Skill Lv.', r: 'good', p: ['all'], f: 'int', why: 'Your 3rd job skills hit harder.' },
+    { k: 'job4', n: '4th Job Skill Lv.', r: 'great', p: ['all'], f: 'int', why: 'Your 4th job skills hit harder. For most classes these do the bulk of the damage.' },
+    { k: 'allSkill', n: 'All Skill Levels', r: 'great', p: ['all'], f: 'int', why: 'Raises every skill at once, so it beats a single job’s skill levels.' },
+  ];
+  // the game writes big numbers in two parts: 815M 323K, 42AA 466T
+  const ST_U = ['', 'K', 'M', 'B', 'T', 'AA', 'AB', 'AC', 'AD'];
+  function stBig(n) {
+    if (n == null || !isFinite(n)) return '—';
+    if (n < 1e6) return Math.round(n).toLocaleString('en-GB');
+    let u = Math.min(ST_U.length - 1, Math.floor(Math.log10(n) / 3)); const top = Math.floor(n / Math.pow(1000, u)), rest = Math.floor((n - top * Math.pow(1000, u)) / Math.pow(1000, u - 1));
+    return top + ST_U[u] + (rest ? ' ' + rest + ST_U[u - 1] : '');
+  }
+  function stParse(s) {
+    s = String(s || '').trim().toUpperCase().replace(/,/g, '').replace(/%|SEC/g, '');
+    if (!s) return null;
+    let tot = 0, any = false; const re = /([0-9]*\.?[0-9]+)\s*(AD|AC|AB|AA|T|B|M|K)?/g; let m;
+    while ((m = re.exec(s))) { any = true; tot += +m[1] * Math.pow(1000, ST_U.indexOf(m[2] || '')); }
+    return any ? tot : null;
+  }
+  function stFmt(d, v) {
+    if (v == null) return '—';
+    if (d.f === 'big') return stBig(v);
+    if (d.f === 'pct') return (Math.round(v * 10) / 10).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+    if (d.f === 'sec') return Math.round(v * 10) / 10 + 'sec';
+    return Math.round(v).toLocaleString('en-GB');
+  }
+  // what the page knows: numbers you typed in, otherwise the character we assume from your combat power
+  function stVals() {
+    const c = assumed().c, mine = G.stats || {};
+    const guess = { attack: c.attack, critRate: c.critRate, critDamage: c.critDamage, attackSpeed: c.attackSpeed, damage: c.damage, damageAmp: c.damageAmp, bossDmg: c.bossDamage, normalDmg: c.normalDamage, finalDamage: c.finalDamage, defPen: c.defPen, minMult: c.minMult, maxMult: c.maxMult, main: c.mainStat };
+    const out = {};
+    for (const d of ST_TOP.concat(ST_MORE)) out[d.k] = mine[d.k] != null ? { v: mine[d.k], g: false } : guess[d.k] != null ? { v: guess[d.k], g: true } : { v: null, g: false };
+    return out;
+  }
+  function stCP() {
+    if (G.stats && G.stats.cp != null) return G.stats.cp;
+    const r = GUILD_REC[G.who], m = ROSTER.find(x => x.name === G.who);
+    const aa = r && r.w && r.w[2] != null ? r.w[2] : m ? m.cpAA : null;
+    return aa == null ? null : aa * 1e15;
+  }
+  const stStage = k => { const v = (G.ov || {})[k]; return v == null || v === 'none' ? null : +v; };
+  function stCrit(cr) {
+    const bk = stStage('book'), rg = stStage('ring'), gb = 1 + 0.2 * (bk || 0), gr = 1 + 0.2 * (rg || 0);
+    const bookCD = Math.round(cr * 0.30 * gb), steps = cr >= 100 ? Math.min(10, Math.floor((cr - 100) / 10 + 1e-9)) : 0;
+    const ringB = Math.round(6 * gr * steps), ringS = Math.round(40 * gr);
+    const st = s => s == null ? ' (counted at ★' + '0; more once awakened)' : ' (at your ★' + s + ')';
+    let you;
+    if (cr < 100) you = 'You are at <b>' + stFmt({ f: 'pct' }, cr) + '</b>: every % you add makes more of your hits crit. Under 100% this is the best stat you can get. Get to 100% first, then keep going.';
+    else if (cr < 200) you = 'You are at <b>' + stFmt({ f: 'pct' }, cr) + '</b>. With the Book that is already <b>+' + bookCD + '% crit damage</b>' + st(bk) + ', and with the Ring <b>+' + ringS + '% skill damage' + (ringB ? ' and +' + ringB + '% basic attack damage' : '') + '</b>' + st(rg) + (ringB ? '' : '; the Ring\u2019s basic attack damage starts at 110%') + '. Every 10% more crit rate up to 200% adds another ' + Math.round(3 * gb) + '% crit damage and ' + Math.round(6 * gr) + '% basic attack damage.';
+    else you = 'You are at <b>' + stFmt({ f: 'pct' }, cr) + '</b>, past the Ring’s 200%, so the Ring is maxed: <b>+' + ringS + '% skill damage and +' + ringB + '% basic attack damage</b>' + st(rg) + '. The Book still turns all of it into <b>+' + bookCD + '% crit damage</b>' + st(bk) + ' and has no cap, so crit rate still pays, just less than before. From here crit damage and final damage lines are the better pick.';
+    return '<p>Some people say crit rate is useless once you hit 100%, because every hit already crits. That is only true if you wear neither of these two artifacts. With them, crit rate keeps turning into damage:</p><ul>'
+      + '<li><b>The Book of Ancient</b> gives you crit damage equal to <b>30% of your crit rate</b> (60% at ★' + '5), with no cap. So 200% crit rate = +60% crit damage on top of your lines.</li>'
+      + '<li><b>The Ring of Cycles</b>, once you are at 100% or more, gives <b>+40% skill damage</b> and <b>+6% basic attack damage for every full 10% above 100%</b>, up to 200% (more when awakened). Below 100% it only gives +30% crit rate.</li></ul>'
+      + '<p>So between 100% and 200%, one crit rate line does two jobs at once: crit damage through the Book and basic attack damage through the Ring. That is why it is one of the best stats, and why you should <b>never cube away a crit rate line that keeps you at 100% or at 200%</b>. Keep your boss set at 100% or more too, or the Ring falls back to plain crit rate.</p>'
+      + '<div class="you">' + you + '</div>';
+  }
+  function stTags(d) { return '<span class="rt ' + d.r + '">' + ST_RATE[d.r] + '</span>' + d.p.map(t => '<button type="button" class="ptag ' + t + '" data-p="' + t + '">' + ST_PRE[t][0] + '</button>').join(''); }
+  function stName(d) { return d.k === 'main' ? (MM.CLASSES[G.job] || ['STR'])[0] + ' (main stat)' : d.n; }
+  function stDetail(d, vals) {
+    const v = vals[d.k];
+    return '<div class="stdet"><div class="t">' + esc(stName(d)) + ' ' + stTags(d) + '</div>'
+      + (d.why === 'crit' ? stCrit(v.v == null ? 100 : v.v) : '<p>' + esc(d.why) + '</p>')
+      + '<p class="note">For: ' + d.p.map(t => ST_PRE[t][0]).join(', ') + '. Tap a coloured tag to open that preset below.</p></div>';
+  }
+  const ST_ISLAND = '<svg class="island" viewBox="0 0 170 80" aria-hidden="true"><path d="M14 22 Q20 52 52 66 Q86 82 120 66 Q152 52 156 22 Z" fill="#8b6a4a"/><path d="M30 30 Q40 56 70 64 M100 36 Q112 56 132 50 M60 30 Q66 44 84 48" stroke="#6d5238" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 60 Q70 76 104 70" stroke="#a5835f" stroke-width="4" fill="none"/>'
+    + '<ellipse cx="85" cy="20" rx="78" ry="14" fill="#5aa83c"/><ellipse cx="85" cy="16" rx="74" ry="10" fill="#7fcb4f"/><path d="M10 22 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0 q6 10 12 0" fill="#4f9a33"/></svg>';
+  function statPaint() {
+    const card = $('statCard'); if (!card) return;
+    const m = ROSTER.find(x => x.name === G.who), vals = stVals(), cp = stCP();
+    G.stSel = G.stSel || 'critRate';
+    const all = ST_TOP.concat(ST_MORE), sel = all.find(d => d.k === G.stSel) || ST_TOP[4];
+    const row = (d, more) => { const v = vals[d.k]; return '<div class="strow' + (d.k === sel.k ? ' sel' : '') + '" data-k="' + d.k + '" role="button" tabindex="0"><span class="sn">' + esc(stName(d)) + '</span><span class="sv' + (v.g ? ' guess' : '') + '">' + (v.g ? '~' : '') + stFmt(d, v.v) + '</span><span class="tags">' + stTags(d) + '</span>' + (more ? '<span class="why">' + (d.why === 'crit' ? '' : esc(d.why)) + '</span>' : '') + '</div>'; };
+    const guessed = ST_TOP.some(d => vals[d.k].g);
+    $('stGame').innerHTML = '<div class="stsky"><span class="nm">' + esc(m ? m.name : 'You') + '</span>' + ST_ISLAND + '<div class="who">' + hallAvatar(m ? m.name : 'guest', m ? m.job : G.job) + '</div></div>'
+      + '<div class="stbody"><div class="stcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' + ST_TOP.map(d => row(d)).join('') + '</div>';
+    $('stSide').innerHTML = '<h3>Which stats are good</h3>' + stDetail(sel, vals)
+      + '<div class="stlegend">' + ['best', 'great', 'good', 'some', 'skip'].map(r => '<span class="rt ' + r + '">' + ST_RATE[r] + '</span><span>' + { best: 'top of the list: take it whenever you can', great: 'strong in the presets shown', good: 'useful, but not worth chasing over the ones above', some: 'only for the content named', skip: 'adds no damage; never spend on it' }[r] + '</span>').join('') + '</div>'
+      + '<p class="note" style="margin-top:10px">' + (guessed ? 'Numbers with ~ are our guess from your combat power. Type yours in under “My own numbers” to make this exact. ' : '') + 'The game only updates your highest CP when you put on your best gear set.</p>';
+    $('stMoreList').innerHTML = ST_MORE.map(d => row(d, true)).join('');
+    if (!$('stIn').dataset.done) stForm();
+    card.querySelectorAll('.strow').forEach(r => { const go = e => { if (e.target.closest('.ptag')) return; G.stSel = r.dataset.k; persist(); statPaint(); if (!r.closest('.stmore') && window.innerWidth < 760) $('stSide').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
+    card.querySelectorAll('.ptag').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = ST_PRE[b.dataset.p]; if (!t[1]) return; G.pre = G.pre || { c: 'chapter', s: {} }; G.pre.c = t[1]; if (t[2]) G.pre.s[t[1]] = t[2]; persist(); prePaint(); $('preCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  }
+  // "My own numbers": the stat screen, typed in as the game shows it (815M 323K, 208.1%). The ones the advice uses are passed on to it.
+  function stForm() {
+    const box = $('stIn'); box.dataset.done = '1';
+    const all = [{ k: 'cp', n: 'CP', f: 'big' }].concat(ST_TOP, ST_MORE.filter(d => d.r !== 'info'));
+    box.innerHTML = all.map(d => '<label class="f"><span class="l">' + esc(d.k === 'main' ? stName(d) : d.n) + '</span><input class="stv" data-k="' + d.k + '" inputmode="decimal" placeholder="' + (d.f === 'big' ? 'e.g. 815M 323K' : d.f === 'pct' ? 'e.g. 208.1%' : 'e.g. 68,682') + '" value="' + (G.stats && G.stats[d.k] != null ? esc(stFmt(d, G.stats[d.k])) : '') + '"></label>').join('');
+    box.querySelectorAll('input.stv').forEach(inp => inp.addEventListener('change', () => {
+      const k = inp.dataset.k, v = stParse(inp.value); G.stats = G.stats || {};
+      if (v == null) delete G.stats[k]; else G.stats[k] = v;
+      const ov = G.ov = G.ov || {}, S2 = G.stats, pass = { critRate: 'critRate', critDamage: 'critDamage', attackSpeed: 'attackSpeed', damage: 'damage', finalDamage: 'finalDamage', targets: null };
+      for (const [a, b] of Object.entries(pass)) if (b && S2[a] != null) ov[b] = Math.round(S2[a] * 10) / 10;
+      if (S2.minMult != null && S2.maxMult != null) ov.mm = (Math.round(S2.minMult * 10) / 10) + '/' + (Math.round(S2.maxMult * 10) / 10);
+      persist(); renderAdjust(); whoNote(); recompute(); statPaint();
+    }));
+    $('stClear').addEventListener('click', () => { delete G.stats; ['critRate', 'critDamage', 'attackSpeed', 'damage', 'finalDamage', 'mm'].forEach(k => delete (G.ov || {})[k]); persist(); $('stIn').dataset.done = ''; renderAdjust(); whoNote(); recompute(); statPaint(); });
+  }
+  $('whoCard').addEventListener('input', () => setTimeout(statPaint, 0));
   renderWho(); whoNote(); setup(); cubeInit(); sfInit(); scInit(); jnInit(); hpInit(); hpQuickInit(); itInit(); bsInit(); coInit();
   recompute();
   hallInit();
