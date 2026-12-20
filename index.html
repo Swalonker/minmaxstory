@@ -495,6 +495,10 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
 .hs ol.st { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; gap: .5em; }
 .hs ol.st li { counter-increment: st; flex: 1 1 0; padding: .35em .5em; border-radius: .5em; background: rgba(4, 40, 56, .55); border: 1px solid #6fe0f2; text-align: center; }
 .hs ol.st li::before { content: counter(st); display: inline; margin-right: .4em; font-weight: 800; font-size: 1.2em; color: #ffd76a; }
+.hs .lv { display: flex; flex-wrap: wrap; gap: .1em .5em; font-size: .92em; } .hs .lv span { white-space: nowrap; } .hs .lv i { font-style: normal; color: #ffd76a; font-weight: 800; }
+.hs ol.wk li::before { display: none; }
+.hs ol.wk li b { display: block; font-size: 1.25em; color: #ffd76a; } .hs ol.wk li small { display: block; font-size: .85em; color: #cdf5fb; }
+.hscreen .hs .pi.wkn { display: block; }
 .hscreen .pi { display: none; }
 .hs .pi { margin-top: .35em; text-align: center; font-size: .9em; color: #cdf5fb; }
 @media (max-width: 899px) { .hsbelow .hs ol.st { flex-direction: column; } .hsbelow .hs ol.st li { text-align: left; } }
@@ -4501,7 +4505,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
 })();
 </script>
 <script>
-// the guild screen above the throne: news, update plan, guild rank and Discord. Edit hall-screen.json to change what it shows.
+// the guild screen above the throne: the week's guild stats (level ups, contribution, combat power) and Discord; news, plan and rank when there are no stats. Edit hall-screen.json to change what it shows.
 (function () {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -4511,6 +4515,16 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const P = D.plan;
     const news = (D.news || []).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, sfx ? 4 : 2);
     const g = D.guild;
+    const W = D.week, L = D.levelups;   // weekly guild stats (what members did) replace the news and the plan when present
+    if (W) {
+      box.innerHTML =
+        '<div class="hs" id="hsNews' + sfx + '"><h4>Level ups · ' + (L || []).length + '</h4><div class="lv">' + (L || []).map(x => '<span>' + esc(x.name) + ' <i>' + esc(x.to) + '</i></span>').join('') + '</div></div>' +
+        '<div class="hs" id="hsPlan' + sfx + '"><h4>' + esc(W.title) + '</h4><ol class="st wk">' + (W.tiles || []).map(t => '<li><b>' + esc(t.big) + '</b><small>' + esc(t.small) + '</small></li>').join('') + '</ol>' +
+          (W.note ? '<div class="pi wkn">' + esc(W.note) + '</div>' : '') + '</div>' +
+        '<div class="hs" id="hsLink' + sfx + '">' + (D.discord ? '<a class="dc" target="_blank" rel="noopener" href="' + esc(D.discord) + '">Join our Discord</a>' : '') +
+          '<span class="up">Updated ' + esc(day(D.updated)) + '</span></div>';
+      return;
+    }
     box.innerHTML =
       '<div class="hs" id="hsNews' + sfx + '"><h4>' + (D.newsAll ? '<a target="_blank" rel="noopener" href="' + esc(D.newsAll) + '">Maple news ↗</a>' : 'Maple news') + '</h4>' + news.map(n => '<a class="nw" target="_blank" rel="noopener" href="' + esc(n.url) + '"><i>' + esc(day(n.date)) + '</i>' + esc(n.title) + '</a>').join('') +
         '</div>' +
