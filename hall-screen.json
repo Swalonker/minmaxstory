@@ -1,24 +1,6 @@
 {
   "updated": "2026-12-20",
   "discord": "https://discord.gg/BfPfB3erwG",
-  "guild": {
-    "server": "Luna 1",
-    "rank": 10,
-    "cp": "329AA 866T",
-    "above": {
-      "name": "Icarus",
-      "rank": 9,
-      "cp": "364AA 900T",
-      "gap": "35AA 34T"
-    },
-    "below": {
-      "name": "Dusk",
-      "rank": 11,
-      "cp": "299AA 726T",
-      "gap": "30AA 140T"
-    },
-    "source": "https://mapleidle.gg/guild?server=luna-1"
-  },
   "news": [
     {
       "date": "2026-12-17",
@@ -55,5 +37,69 @@
     ],
     "note": "Use the cubes and star force scrolls you saved",
     "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3606802"
-  }
+  },
+  "week": {
+    "title": "Week to 20th December",
+    "tiles": [
+      {
+        "big": "+75,420",
+        "small": "guild contribution"
+      },
+      {
+        "big": "Frufru +7,690",
+        "small": "top contributor"
+      },
+      {
+        "big": "Whyohwhy +41%",
+        "small": "biggest combat power gain"
+      }
+    ],
+    "note": "Welcome to the guild, Tamzies!"
+  },
+  "levelups": [
+    {
+      "name": "Verliefd",
+      "to": 119
+    },
+    {
+      "name": "Supek",
+      "to": 117
+    },
+    {
+      "name": "Bionexus",
+      "to": 116
+    },
+    {
+      "name": "Whyohwhy",
+      "to": 115
+    },
+    {
+      "name": "Sedes1337",
+      "to": 115
+    },
+    {
+      "name": "Amilon",
+      "to": 115
+    },
+    {
+      "name": "IzerJane",
+      "to": 115
+    },
+    {
+      "name": "Wardy123",
+      "to": 114
+    },
+    {
+      "name": "Teevs",
+      "to": 114
+    },
+    {
+      "name": "Pushy",
+      "to": 113
+    },
+    {
+      "name": "Batta",
+      "to": 112
+    }
+  ]
 }
