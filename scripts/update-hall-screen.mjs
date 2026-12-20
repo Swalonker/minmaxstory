@@ -12,18 +12,33 @@ const today = new Date(); const iso = d => d.toISOString().slice(0, 10);
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 2000 } });
+// Each part is read on its own, twice if needed. A part that can't be read keeps last week's value,
+// and the page is saved to debug/ (uploaded by the workflow) so the cause can be seen.
 async function read(url, wait, fn) {
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForSelector(wait, { timeout: 45000 });
-  await page.waitForTimeout(1500);
-  await page.addScriptTag({ content: EXTRACT });
-  return page.evaluate(f => window.HS_EXTRACT[f](), fn);
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForSelector(wait, { timeout: 45000 });
+      await page.waitForTimeout(1500);
+      await page.addScriptTag({ content: EXTRACT });
+      const r = await page.evaluate(f => window.HS_EXTRACT[f](), fn);
+      if (r.length) return r;
+      console.error(fn + ': page loaded but nothing was read (attempt ' + attempt + ')');
+    } catch (e) { console.error(fn + ': ' + e.message.split('\n')[0] + ' (attempt ' + attempt + ')'); }
+  }
+  fs.mkdirSync('debug', { recursive: true });
+  try {
+    console.error(fn + ': page title "' + await page.title() + '", url ' + page.url());
+    fs.writeFileSync('debug/' + fn + '.html', await page.content());
+    await page.screenshot({ path: 'debug/' + fn + '.png', fullPage: true });
+  } catch (e) { console.error('could not save debug page: ' + e.message); }
+  return [];
 }
 const news = await read('https://mapleidle.gg/', 'a[href*="board_view"]', 'news');
 const guilds = await read('https://mapleidle.gg/guild?server=' + SERVER, 'tbody tr td', 'guilds');
 await browser.close();
 console.log(news.length, 'news,', guilds.length, 'guilds');
-if (!news.length || !guilds.length) { console.error('Something could not be read; leaving the file as it is.'); process.exit(1); }
+if (!news.length && !guilds.length) { console.error('Nothing could be read; leaving the file as it is.'); process.exit(1); }
 
 // ---- news: newest first, skip maintenance and app-update notices, merge the raid Burning Time posts
 const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -49,15 +64,15 @@ const UNITS = ['', 'K', 'M', 'B', 'T', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF'];
 const val = s => s.split(' ').reduce((t, p) => { const m = p.match(/^([\d.]+)([A-Z]*)$/); return m ? t + parseFloat(m[1]) * 1000 ** UNITS.indexOf(m[2]) : t; }, 0);
 const fmt = v => { let i = UNITS.length - 1; while (i > 0 && v < 1000 ** i) i--; const a = Math.floor(v / 1000 ** i), r = Math.round((v - a * 1000 ** i) / 1000 ** (i - 1)); return a + UNITS[i] + (i > 0 && r ? ' ' + r + UNITS[i - 1] : ''); };
 const me = guilds.find(g => g.name === GUILD);
-if (!me) { console.error(GUILD + ' not found on ' + SERVER + '; leaving the file as it is.'); process.exit(1); }
+if (guilds.length && !me) console.error(GUILD + ' not found on ' + SERVER + '; keeping last week\'s rank.');
 const near = g => g && { name: g.name, rank: g.rank, cp: g.cp, gap: fmt(Math.abs(val(g.cp) - val(me.cp))) };
 
-const D = {
-  ...old,
-  updated: iso(today),
-  guild: { server: me.server, rank: me.rank, cp: me.cp, above: near(guilds.find(g => g.rank === me.rank - 1)), below: near(guilds.find(g => g.rank === me.rank + 1)), source: 'https://mapleidle.gg/guild?server=' + SERVER },
-  news: items.slice(0, 4)
-};
-if (!D.guild.above) delete D.guild.above; if (!D.guild.below) delete D.guild.below;
+const D = { ...old, updated: iso(today) };
+if (me) {
+  D.guild = { server: me.server, rank: me.rank, cp: me.cp, above: near(guilds.find(g => g.rank === me.rank - 1)), below: near(guilds.find(g => g.rank === me.rank + 1)), source: 'https://mapleidle.gg/guild?server=' + SERVER };
+  if (!D.guild.above) delete D.guild.above; if (!D.guild.below) delete D.guild.below;
+}
+if (items.length) D.news = items.slice(0, 4);
+if (!me || !items.length) process.exitCode = 1; // the run shows red so a missing part is noticed, but what was read is still saved
 fs.writeFileSync(FILE, JSON.stringify(D, null, 2) + '\n');
 console.log(JSON.stringify(D, null, 2));
