@@ -17,6 +17,15 @@ jobs:
           node-version: 20
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node scripts/update-hall-screen.mjs
+        id: read
+        continue-on-error: true
+      - name: Keep the pages that could not be read
+        if: steps.read.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hall-screen-debug
+          path: debug/
+          if-no-files-found: ignore
       - name: Commit if changed
         run: |
           git diff --quiet hall-screen.json && { echo "No change"; exit 0; }
@@ -25,3 +34,6 @@ jobs:
           git add hall-screen.json
           git commit -m "Guild screen: weekly refresh"
           git push
+      - name: Fail the run if a part could not be read
+        if: steps.read.outcome == 'failure'
+        run: exit 1

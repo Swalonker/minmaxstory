@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-20",
   "discord": "https://discord.gg/BfPfB3erwG",
   "guild": {
     "server": "Luna 1",
@@ -21,22 +21,22 @@
   },
   "news": [
     {
-      "date": "2026-12-10",
+      "date": "2026-12-17",
       "tag": "Patch",
-      "title": "December 17 update preview",
-      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+      "title": "December 17 patch notes",
+      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3606802"
+    },
+    {
+      "date": "2026-12-17",
+      "tag": "Event",
+      "title": "Happyville is back until Jan 27",
+      "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6676&thread=3606786"
     },
     {
       "date": "2026-12-06",
       "tag": "Event",
       "title": "Boss raid Burning Time until Dec 20",
       "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6676&thread=3587711"
-    },
-    {
-      "date": "2026-12-02",
-      "tag": "Event",
-      "title": "Anniversary events until Dec 16",
-      "url": "https://forum.nexon.com/maplestoryidle/"
     },
     {
       "date": "2026-12-09",
@@ -47,13 +47,13 @@
   ],
   "newsAll": "https://forum.nexon.com/maplestoryidle/",
   "plan": {
-    "title": "Dec 17 update: Necklace 2",
+    "title": "Necklace 2 is out (Dec 17 update)",
     "steps": [
-      "Save your cubes and star force scrolls",
-      "Save spare Boss Raid tickets for Arkarium",
-      "Farm Arkarium, star force the necklace, then cube it"
+      "Beat the Chapter 34 boss to open Arkarium",
+      "Spend your saved Boss Raid tickets on Arkarium",
+      "Star force the necklace first, then cube it"
     ],
-    "note": "Arkarium opens after the Chapter 34 boss",
-    "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3600604"
+    "note": "Use the cubes and star force scrolls you saved",
+    "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3606802"
   }
 }
