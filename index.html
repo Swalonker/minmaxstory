@@ -235,7 +235,19 @@ details.keep li { margin: 2px 0; }
 .scplan { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
 .scplan th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .scplan td, .scplan th { text-align: left; white-space: normal; }
-#cmList { min-width: 0; } #cmList td:nth-child(2) { min-width: 180px; } #cmList td:nth-child(3) { min-width: 150px; }
+.potseg { display: flex; gap: 6px; margin-top: 12px; }
+.potseg button { flex: 1; }
+.potseg button:not(.on) { background: #efe4cf; color: #5d4b3a; border-color: var(--line); text-shadow: none; box-shadow: none; }
+.potlist { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.potrow { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.potrow.open { border-color: var(--accent); }
+button.pothead { all: unset; box-sizing: border-box; cursor: pointer; font-family: var(--body); color: var(--fg); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; border: 0; background: none; padding: 9px 12px; border-radius: 10px; }
+.potslot { font-weight: 700; }
+.pottag { font-size: 12px; justify-self: end; align-self: center; color: var(--accent); }
+.pottag.first { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 2px 9px; font-weight: 700; }
+.potsub { grid-column: 1 / -1; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.potmin { color: var(--fg); margin-top: 2px; }
+.potedit { padding: 4px 12px 12px; border-top: 1px dashed var(--line); }
 .scplan td { padding: 6px 10px 6px 0; border-bottom: 1px dashed var(--line); vertical-align: top; line-height: 1.45; }
 .scplan td:first-child { white-space: nowrap; color: var(--muted); }
 .scplan .buy { color: var(--accent); } .scplan .dim { color: var(--muted); }
@@ -611,6 +623,15 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
     <div id="svBody"></div>
   </div>
 
+  <div class="card" id="potCard">
+    <h2>My items: what to cube next</h2>
+    <p class="note" style="margin-top:4px">Put in the potential lines of the items you wear. You get the one to cube first, why, and the least a new roll has to be to beat it.</p>
+    <div class="potseg" id="potKind"><button data-k="regular" class="on">Potential</button><button data-k="bonus">Bonus potential</button></div>
+    <div class="answer" id="potAns"></div>
+    <div class="potlist" id="potList"></div>
+    <p class="note" id="potNote" style="margin-top:10px"></p>
+  </div>
+
   <div class="card" id="preCard">
     <h2>Presets: what to wear where</h2>
     <div class="pre">
@@ -638,14 +659,7 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
         <label class="f"><span class="l">Line 3</span><select id="ckS3"></select></label><label class="f"><span class="l">value</span><select id="ckV3"></select></label>
       </div>
       <div class="answer" id="ckAns" style="margin-top:12px"></div>
-      <div class="row" style="margin-top:10px;align-items:center;gap:10px 12px"><button id="ckSave">Save to my items</button><span class="note" id="ckSaved">Saves this slot with the lines above, so “My items” below can tell you which one to cube next.</span></div>
-    </details>
-    <details class="fold" id="cubeMine"><summary id="cmSum">My items — which one to cube next</summary>
-      <p class="note" style="margin-top:8px">Fill an item in under “Check my item” and press <b>Save to my items</b>; do the same for its bonus potential with Potential set to Bonus. Everything you save is listed here and compared. It stays in this browser only.</p>
-      <div class="answer" id="cmAns"></div>
-      <div class="answer" id="cmBonus"></div>
-      <div class="scwrap"><table class="scplan" id="cmList"><thead><tr><th>Item</th><th>Lines now</th><th>What to do</th><th></th></tr></thead><tbody></tbody></table></div>
-      <p class="note" id="cmNote" style="margin-top:10px"></p>
+      <div class="row" style="margin-top:10px;align-items:center;gap:10px 12px"><button id="ckSave">Save to my items</button><span class="note" id="ckSaved">Adds this slot to “My items: what to cube next” near the top of the page.</span></div>
     </details>
     <details class="fold" id="cubeGuide"><summary>Cubing guide — how it works and what to do</summary>
       <div class="tiers" id="cubeGuideRows" style="margin-top:10px"></div>
@@ -3493,7 +3507,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     $('cRank').addEventListener('input', () => { G.cube = { slot: $('cSlot').value, rank: $('cRank').value }; persist(); cubeGeneral(); ckStats(); ckRun(); });
     $('ckKind').addEventListener('input', () => { ckStats(); ckRun(); }); $('ckPity').addEventListener('input', ckRun);
     for (const i of [1, 2, 3]) { $('ckS' + i).addEventListener('input', () => { ckValues(i); ckRun(); }); $('ckV' + i).addEventListener('input', ckRun); }
-    $('ckSave').addEventListener('click', cmSave); $('cubeMine').addEventListener('toggle', () => { if ($('cubeMine').open) cmPaint(); });
+    $('ckSave').addEventListener('click', cmSave);
   }
 
 
@@ -3511,63 +3525,119 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const up = VALUER.rankUp(a, b, V.vBt, V.vBs, DATA.cube, mainName, char.level, ctx, pl, bonus ? { pityMax: PITY_BONUS } : null);
     s.up = up; s.total = s.ev + (up ? up.perCube : 0);
     const upGood = up && up.perCube > 0.004;
-    return { it, s, keep: (s.p < 0.003 || s.ev < 0.005) && !upGood, forUp: upGood && (s.p < 0.003 || s.ev < 0.005) };
+    // lines worth next to nothing for breakthrough and for bosses: the plain-words reason to cube
+    const dead = a.score.lines.map((l, i) => ({ l, bt: l.pct || 0, bs: ((b.score.lines[i] || {}).pct) || 0 })).filter(x => x.bt < 0.05 && x.bs < 0.05).map(x => x.l);
+    return { it, s, dead, keep: (s.p < 0.003 || s.ev < 0.005) && !upGood, forUp: upGood && (s.p < 0.003 || s.ev < 0.005) };
   }
+  // "Save to my items" under Check my item: same store as the My items card
   function cmSave() {
     const slot = $('cSlot').value, kind = $('ckKind').value, lines = [1, 2, 3].map(i => ({ stat: $('ckS' + i).value, value: parseFloat($('ckV' + i).value) || 0 })).filter(l => l.value);
     if (!lines.length) { $('ckSaved').textContent = 'Pick the lines first.'; return; }
     G.myCube.items[cmKey(slot, kind)] = { slot, kind, rank: $('cRank').value, pity: +$('ckPity').value || 0, lines }; persist();
     delete cmCache[cmKey(slot, kind)];
     const n = Object.keys(G.myCube.items).length;
-    $('ckSaved').textContent = 'Saved: ' + slot + (kind === 'bonus' ? ' (bonus potential)' : '') + '. ' + n + (n === 1 ? ' item' : ' items') + ' saved — the next one: pick it at the top of the card.';
-    toast('Saved ' + slot + (kind === 'bonus' ? ' · bonus' : '')); $('cubeMine').open = true; cmPaint();
+    $('ckSaved').textContent = 'Saved: ' + slot + (kind === 'bonus' ? ' (bonus potential)' : '') + '. ' + n + (n === 1 ? ' item' : ' items') + ' saved — see “My items: what to cube next” near the top.';
+    toast('Saved ' + slot + (kind === 'bonus' ? ' · bonus' : '')); potKind = kind; cmPaint();
   }
-  function cmOpen(key) {
-    const it = G.myCube.items[key]; if (!it) return;
-    $('cSlot').value = it.slot; $('cRank').value = it.rank; $('ckKind').value = it.kind; G.cube = { slot: it.slot, rank: it.rank };
-    if ([...$('ckPity').options].some(o => +o.value === +it.pity)) $('ckPity').value = String(it.pity);
-    cubeGeneral(); ckStats(it.lines); ckRun(); $('cubeCheck').open = true; $('cubeCheck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // ================= My items: put in what you wear, get the one to cube next =================
+  // Every slot can be filled in (regular and bonus potential, each saved on its own). Each saved item gets the same
+  // working as “Check my item”: the rolls that beat it for breakthrough AND bosses, and the rank-ups. The card then
+  // names the best one to cube, why, and the least a new roll has to be to beat it.
+  let potKind = 'regular', potEdit = null;
+  const PITY_OPTS = [0, 10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700];
+  const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const lineTxt = l => fmtLine(l.stat + ' ' + l.value);
+  const potAnd = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  // the least a roll has to be: the weakest improvement that actually comes up, '*' = any other line
+  function potMin(s) {
+    const ids = (s.weakest && s.weakest[0]) || (s.keep && s.keep[0] && s.keep[0].ids) || null; if (!ids) return null;
+    const real = ids.filter(id => id !== '*').map(canon), any = ids.length - real.length;
+    const words = real.map(fmtLine).join(' + ');
+    return words + (any === 1 ? ' + any line' : any === 2 ? ' + any two lines' : '');
   }
-  function cmHero(el, rows, bonus) {
-    const k = bonus ? 'bonus cube next' : 'cube next', cubeW = bonus ? 'bonus cube' : 'cube';
-    if (!rows.length) { el.innerHTML = '<div class="k">' + k + '</div><div class="what">' + (bonus ? 'No bonus lines saved yet' : 'Save your items first') + '</div><div class="how">' + (bonus ? 'Under “Check my item”, set Potential to Bonus, pick the slot\'s bonus lines and press “Save to my items”.' : 'Pick a slot and its rank at the top of the card, set its three lines under “Check my item” and press “Save to my items”. With two or more saved, the best one to cube shows here.') + '</div>'; return; }
+  function potWhy(r, rows) {
+    const s = r.s, out = [], bonus = r.it.kind === 'bonus';
+    const dead = r.dead.map(l => shortStat(l.stat));
+    if (dead.length === r.it.lines.length) out.push('None of its lines adds to your damage, so there is nothing to lose.');
+    else if (dead.length) out.push('Its ' + potAnd([...new Set(dead)]) + (dead.length === 1 ? ' line does' : ' lines do') + ' nothing for your damage.');
+    if (s.p >= 1e-4) { const best = rows.filter(x => x !== r).every(x => x.s.p <= s.p); out.push(cap1(does(s.p, 'gives', 'give')) + ' a better roll' + (rows.length > 1 && best ? ' — the best odds of all your items.' : '.')); }
+    if (r.forUp && s.up) out.push('The lines are hard to beat at this rank, but the cubes also count towards ' + cap1(s.up.nextRank) + ', where every line rolls bigger.');
+    else if (s.up && s.up.pityLeft != null && s.up.pityLeft <= 60) out.push('It is only ' + cubesWord(s.up.pityLeft) + ' from ' + cap1(s.up.nextRank) + ' for sure.');
+    const must = s.must.length ? s.must.map(fmtLine) : s.mustStat.map(st => st.replace(/ %$/, '') + ' line');
+    if (must.length) out.push('Keep its ' + potAnd(must) + ': tick “Remember Current Option” before you cube.');
+    return out.join(' ');
+  }
+  function potHero(rows, bonus) {
+    const el = $('potAns'), k = bonus ? 'bonus potential · cube next' : 'potential · cube next', cubeW = bonus ? 'bonus cubes' : 'cubes';
+    if (!rows.length) { el.innerHTML = '<div class="k">' + k + '</div><div class="what">Put in your items below</div><div class="how">Tap a slot, pick its rank and its three lines, press Save. Start with the items you think are worst. The best one to cube shows here as you go.</div>'; return; }
     const sorted = rows.slice().sort((a, b) => b.s.total - a.s.total), best = sorted[0], s = best.s, go = sorted.filter(r => !r.keep);
-    if (best.keep) { el.innerHTML = '<div class="k">' + k + ' · safe for breakthrough and bosses</div><div class="what">None of these — keep your ' + cubeW + 's</div><div class="how">Every ' + (bonus ? 'bonus potential' : 'item') + ' you saved is already close to the best its slot can give, and no rank-up is near enough to chase. ' + (rows.length < (bonus ? 3 : 5) ? 'Save the slots that are still missing: a weaker one may be among them.' : 'Use the ' + cubeW + 's on a slot you have not saved, or keep them for a new item.') + '</div>'; return; }
-    const mustTxt = s.must.length ? s.must.map(fmtLine).join(' + ') : s.mustStat.length ? s.mustStat.map(st => st.replace(/ %$/, '')).join(' + ') + ' line' : '';
-    const second = go[1] && go[1].s.total >= 0.85 * s.total ? go[1] : null;
-    const why_ = (rows.length === 1 ? 'The only one saved so far, and a ' + cubeW + ' here can still pay off' : 'Of what you saved, a ' + cubeW + ' here is the most likely to pay off for both breakthrough and bosses') + (best.forUp ? ' — mostly through the rank-up' : '') + (mustTxt ? ', as long as the roll keeps its ' + mustTxt + ': tick “Remember Current Option”.' : best.forUp ? '.' : ', and nothing on it is worth protecting.') + (second ? ' The ' + cmName(second.it) + ' is about as good: either is fine.' : '');
-    el.innerHTML = '<div class="k">' + k + ' · safe for breakthrough and bosses</div><div class="what">' + esc(best.it.slot) + ' <span class="note" style="font-size:14px">' + (bonus ? 'bonus potential · ' : '') + esc(best.it.rank) + '</span></div>' +
-      '<div class="how">' + esc(why_) + '</div>' +
-      '<div class="how"><span class="note">Its lines now:</span> ' + best.it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ') + '</div>' +
-      (s.p >= 1e-4 ? '<div class="need">' + does(s.p, 'helps', 'help') + ' · ' + needText(s.p) + '</div>' : '') +
-      (s.up ? '<div class="how">' + esc(upText(s, bonus)) + '</div>' : '') +
-      '<div class="aim">' + (s.p >= 1e-4 ? keepHtml(s).replace('<details class="keep" open>', '<details class="keep">') : '') + (go.length > 1 ? '<div style="margin-top:6px">After that: ' + esc(go.slice(1, 5).map(r => r.it.slot).join(', then ')) + '.</div>' : '') + '</div>';
+    if (best.keep) { el.innerHTML = '<div class="k">' + k + '</div><div class="what">None of these — save your ' + cubeW + '</div><div class="how">Everything you filled in is already close to the best its slot can roll, and no rank-up is close. ' + (rows.length < 15 ? 'Fill in the slots that are still empty: a weaker item may be among them.' : 'Keep the ' + cubeW + ' for a new item.') + '</div>'; return; }
+    const min = potMin(s);
+    el.innerHTML = '<div class="k">' + k + '</div><div class="what">' + esc(best.it.slot) + ' <span class="note" style="font-size:14px">' + esc(cap1(best.it.rank)) + '</span></div>' +
+      '<div class="how"><span class="note">Lines now:</span> ' + best.it.lines.map(l => esc(lineTxt(l))).join(' · ') + '</div>' +
+      '<div class="how"><b>Why:</b> ' + esc(potWhy(best, rows)) + '</div>' +
+      (min ? '<div class="need">Stop when you see at least: ' + esc(min) + '</div><div class="aim">' + (best.dead.length === best.it.lines.length && s.p >= 0.5 ? 'Almost any roll beats it, so this is a low bar: if a roll shows a line from the list below, take it.' : 'That, or anything on the list below, beats what you have for breakthrough and for bosses.') + '</div>'
+        : '<div class="need">No roll at ' + esc(cap1(best.it.rank)) + ' beats it — cube for the rank-up' + (s.up ? ' to ' + esc(cap1(s.up.nextRank)) : '') + '</div>') +
+      (s.p >= 1e-4 ? '<div class="aim">' + keepHtml(s).replace('<details class="keep" open>', '<details class="keep">') + '</div>' : '') +
+      (go.length > 1 ? '<div class="aim">After that: ' + go.slice(1, 5).map(r => '<b>' + esc(r.it.slot) + '</b>' + (potMin(r.s) ? ' (stop at ' + esc(potMin(r.s)) + ')' : ' (for the rank-up)')).join(', then ') + '.</div>' : '');
+  }
+  // the editor for one slot, shown under its row
+  function potEditor(slot) {
+    const it = G.myCube.items[cmKey(slot, potKind)] || null, rank = it ? it.rank : (G.cube && G.cube.rank) || 'legendary';
+    return '<div class="potedit" data-s="' + esc(slot) + '"><div class="pick"><label class="f sm"><span class="l">Rank</span><select class="peRank">' + RANKS.map(r => '<option value="' + r + '"' + (r === rank ? ' selected' : '') + '>' + cap1(r) + '</option>').join('') + '</select></label>' +
+      '<label class="f sm"><span class="l">Cubes since its last rank-up</span><select class="pePity">' + PITY_OPTS.map(v => '<option value="' + v + '"' + (it && +it.pity === v ? ' selected' : '') + '>' + (v === 0 ? 'none / don\'t know' : 'about ' + v) + '</option>').join('') + '</select></label></div>' +
+      '<div class="lines3" style="margin-top:8px">' + [1, 2, 3].map(i => '<label class="f"><span class="l">Line ' + i + '</span><select class="peS' + i + '"></select></label><label class="f"><span class="l">value</span><select class="peV' + i + '"></select></label>').join('') + '</div>' +
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="primary peSave">Save</button><button class="peCancel">Close</button>' + (it ? '<button class="peDel">Clear this slot</button>' : '') + '</div></div>';
+  }
+  function potEditorWire(box) {
+    const slot = box.dataset.s, q = c => box.querySelector('.' + c), it = G.myCube.items[cmKey(slot, potKind)];
+    const stats = (keep) => { const P = poolsFor(slot, q('peRank').value); for (const i of [1, 2, 3]) { const sel = q('peS' + i), cur = keep && keep[i - 1] ? keep[i - 1].stat : sel.value, names = [...new Set(P['line' + i].map(e => e.stat))]; fill(sel, names, names.includes(cur) ? cur : names.find(n => new RegExp('^' + mainName + ' %$', 'i').test(n)) || names[0]); vals(i, keep && keep[i - 1] ? keep[i - 1].value : null); } };
+    const vals = (i, keepV) => { const P = poolsFor(slot, q('peRank').value), sel = q('peV' + i), stat = q('peS' + i).value, seen = new Set(), opts = [];
+      for (const e of P['line' + i]) { if (e.stat !== stat || seen.has(e.value)) continue; seen.add(e.value); opts.push({ v: e.value, prime: i === 1 ? true : !!e.prime }); } opts.sort((a, b) => b.v - a.v);
+      const cur = keepV != null ? String(keepV) : sel.value; sel.innerHTML = opts.map(o => '<option value="' + o.v + '">' + o.v + (i === 1 ? '' : (o.prime ? ' · yellow' : ' · normal')) + '</option>').join('');
+      sel.value = cur; if ((cur === '' || sel.value !== cur) && opts.length) sel.value = String(opts[opts.length - 1].v); };
+    stats(it && it.lines);
+    q('peRank').addEventListener('input', () => stats());
+    for (const i of [1, 2, 3]) q('peS' + i).addEventListener('input', () => vals(i));
+    q('peSave').addEventListener('click', () => {
+      const lines = [1, 2, 3].map(i => ({ stat: q('peS' + i).value, value: parseFloat(q('peV' + i).value) || 0 })).filter(l => l.value);
+      G.myCube.items[cmKey(slot, potKind)] = { slot, kind: potKind, rank: q('peRank').value, pity: +q('pePity').value || 0, lines };
+      delete cmCache[cmKey(slot, potKind)]; persist(); toast('Saved ' + slot + (potKind === 'bonus' ? ' · bonus' : ''));
+      // straight on to the next empty slot, so filling in all fifteen is one tap each
+      const next = SLOT_NAMES.slice(SLOT_NAMES.indexOf(slot) + 1).find(sl => !G.myCube.items[cmKey(sl, potKind)]);
+      potEdit = next || null; cmPaint();
+    });
+    q('peCancel').addEventListener('click', () => { potEdit = null; cmPaint(); });
+    if (q('peDel')) q('peDel').addEventListener('click', () => { delete G.myCube.items[cmKey(slot, potKind)]; delete cmCache[cmKey(slot, potKind)]; persist(); potEdit = null; cmPaint(); });
   }
   function cmPaint() {
-    const keys = Object.keys(G.myCube.items), n = keys.length;
-    $('cmSum').textContent = 'My items — which one to cube next' + (n ? ' (' + n + ' saved)' : '');
-    if (!$('cubeMine').open) return;
+    const bonus = potKind === 'bonus';
+    document.querySelectorAll('#potKind button').forEach(b => b.classList.toggle('on', b.dataset.k === potKind));
+    const keys = Object.keys(G.myCube.items).filter(k => G.myCube.items[k].kind === potKind);
     const run = ++cmRun, todo = keys.filter(k => !cmCache[k]);
     const done = () => {
-      const all = keys.map(k => Object.assign({ key: k }, cmCache[k])), reg = all.filter(r => r.it.kind !== 'bonus'), bon = all.filter(r => r.it.kind === 'bonus');
-      cmHero($('cmAns'), reg, false); cmHero($('cmBonus'), bon, true);
-      const top = rows => rows.length ? rows.slice().sort((a, b) => b.s.total - a.s.total)[0] : null, tR = top(reg), tB = top(bon);
-      const order = reg.slice().sort((a, b) => b.s.total - a.s.total).concat(bon.slice().sort((a, b) => b.s.total - a.s.total));
-      $('cmList').querySelector('tbody').innerHTML = order.map(r => {
-        const s = r.s, must = s.must.length || s.mustStat.length, first = (r === tR || r === tB) && !r.keep;
-        const todoTxt = r.keep ? 'Keep it' : (first ? '<b>Cube next</b>' : 'Cube it') + (s.p >= 1e-4 ? ' — ' + esc(oneIn(s.p)) + ' helps' : '') + (r.forUp ? ' — for the rank-up' : '') + (must && !r.keep ? ', keep its ' + esc(s.must.length ? s.must.map(fmtLine).join(' + ') : s.mustStat.map(st => st.replace(/ %$/, '')).join(' + ')) + ' line' : '');
-        return '<tr><td>' + esc(r.it.slot) + (r.it.kind === 'bonus' ? '<br><span class="dim">bonus</span>' : '') + '</td><td>' + esc(r.it.rank.charAt(0).toUpperCase() + r.it.rank.slice(1)) + ' · ' + r.it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ') + '</td><td' + (r.keep ? ' class="dim"' : '') + '>' + todoTxt + '</td><td style="white-space:nowrap"><button class="rm cmo" data-k="' + esc(r.key) + '">open</button> <button class="rm cmx" data-k="' + esc(r.key) + '">remove</button></td></tr>';
-      }).join('') || '<tr><td colspan="4" class="dim">Nothing saved yet.</td></tr>';
-      $('cmList').querySelectorAll('.cmo').forEach(el => el.addEventListener('click', () => cmOpen(el.dataset.k)));
-      $('cmList').querySelectorAll('.cmx').forEach(el => el.addEventListener('click', () => { delete G.myCube.items[el.dataset.k]; delete cmCache[el.dataset.k]; persist(); cmPaint(); }));
-      const missing = SLOT_NAMES.filter(sl => !G.myCube.items[cmKey(sl, 'regular')]);
-      $('cmNote').textContent = (n ? (missing.length ? 'Not saved yet: ' + missing.join(', ') + '. ' : 'All fifteen slots are saved. ') : '') + 'The order counts the rank-ups too: an item a few cubes from its next rank moves up. “open” puts an item back in the form above to change it — press Save again after. When a cube changes an item, save its new lines.';
+      const rows = keys.map(k => Object.assign({ key: k }, cmCache[k])).filter(r => r.it);
+      potHero(rows, bonus);
+      const sorted = rows.slice().sort((a, b) => (a.keep - b.keep) || (b.s.total - a.s.total)), byKey = {}; sorted.forEach((r, i) => { byKey[r.key] = { r, i }; });
+      const filled = sorted.map(r => r.it.slot), order = filled.concat(SLOT_NAMES.filter(sl => !filled.includes(sl)));
+      $('potList').innerHTML = order.map(slot => {
+        const x = byKey[cmKey(slot, potKind)], r = x && x.r, open = potEdit === slot;
+        const tag = !r ? '<span class="pottag dim">not filled in</span>' : r.keep ? '<span class="pottag dim">keep it</span>' : x.i === 0 ? '<span class="pottag first">cube next</span>' : '<span class="pottag">#' + (x.i + 1) + ' · cube it</span>';
+        const sub = r ? esc(cap1(r.it.rank)) + ' · ' + r.it.lines.map(l => esc(lineTxt(l))).join(' · ') + (!r.keep ? '<div class="potmin">' + (potMin(r.s) ? 'Beat it with: ' + esc(potMin(r.s)) : 'Cube for the rank-up' + (r.s.up ? ' to ' + esc(cap1(r.s.up.nextRank)) : '')) + '</div>' : '') : '<span class="dim">Tap to put in its lines</span>';
+        return '<div class="potrow' + (open ? ' open' : '') + '"><button class="pothead" data-s="' + esc(slot) + '"><span class="potslot">' + esc(slot) + '</span>' + tag + '<span class="potsub">' + sub + '</span></button>' + (open ? potEditor(slot) : '') + '</div>';
+      }).join('');
+      $('potList').querySelectorAll('.pothead').forEach(b => b.addEventListener('click', () => { potEdit = potEdit === b.dataset.s ? null : b.dataset.s; cmPaint(); }));
+      const box = $('potList').querySelector('.potedit'); if (box) { potEditorWire(box); box.scrollIntoView({ block: 'nearest' }); }
+      const n = keys.length;
+      $('potNote').textContent = (n ? n + ' of 15 filled in. ' : '') + 'The order counts both breakthrough and bosses, and the rank-ups: an item close to its next rank moves up. When a cube changes an item, tap it and save its new lines. Saved on this device only.';
     };
     if (!todo.length) { done(); return; }
-    let i = 0; $('cmAns').innerHTML = '<div class="k">cube next</div><div class="what">Working it out…</div>'; $('cmBonus').innerHTML = '';
-    const step = () => { if (run !== cmRun) return; if (i >= todo.length) { done(); return; } const k = todo[i++]; try { cmCache[k] = cmScore(G.myCube.items[k]); } catch (e) { delete G.myCube.items[k]; } $('cmAns').innerHTML = '<div class="k">cube next</div><div class="what">Working it out… ' + i + '/' + todo.length + '</div>'; setTimeout(step, 0); };
+    let i = 0; $('potAns').innerHTML = '<div class="k">cube next</div><div class="what">Working it out…</div>';
+    const step = () => { if (run !== cmRun) return; if (i >= todo.length) { done(); return; } const k = todo[i++]; try { cmCache[k] = cmScore(G.myCube.items[k]); } catch (e) { delete G.myCube.items[k]; } $('potAns').innerHTML = '<div class="k">cube next</div><div class="what">Working it out… ' + i + '/' + todo.length + '</div>'; setTimeout(step, 0); };
     setTimeout(step, 10);
   }
+  document.querySelectorAll('#potKind button').forEach(b => b.addEventListener('click', () => { potKind = b.dataset.k; potEdit = null; cmPaint(); }));
 
   // ================= Star force =================
   const SF_TYPICAL = { armour: { slot: 'this armour piece', main: { stat: 'Attack', base: 5000 }, subs: [{ stat: 'Normal Monster Damage %', base: 7 }, { stat: 'Boss Monster Damage %', base: 7 }] }, accessory: { slot: 'this accessory', main: { stat: 'Attack', base: 3200 }, mainStat: { base: 240 }, subs: [{ stat: 'Critical Rate %', base: 9 }, { stat: 'Normal Monster Damage %', base: 9 }] } };
