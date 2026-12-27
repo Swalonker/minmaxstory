@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-27",
   "discord": "https://discord.gg/BfPfB3erwG",
   "news": [
     {
@@ -39,67 +39,63 @@
     "url": "https://forum.nexon.com/maplestoryidle/board_view?board=6675&thread=3606802"
   },
   "week": {
-    "title": "Week to 20th December",
+    "title": "Week to 27th December",
     "tiles": [
       {
-        "big": "+75,420",
+        "big": "+66,240",
         "small": "guild contribution"
       },
       {
-        "big": "Frufru +7,690",
+        "big": "Frufru +6,480",
         "small": "top contributor"
       },
       {
-        "big": "Whyohwhy +41%",
+        "big": "EXTRMZTA +63%",
         "small": "biggest combat power gain"
       }
     ],
-    "note": "Welcome to the guild, Tamzies!"
+    "note": "10 level-ups this week. Happy holidays, ChromeHearts!"
   },
   "levelups": [
     {
-      "name": "Verliefd",
-      "to": 119
-    },
-    {
-      "name": "Supek",
+      "name": "Domiks",
       "to": 117
     },
     {
-      "name": "Bionexus",
+      "name": "Frufru",
       "to": 116
     },
     {
-      "name": "Whyohwhy",
+      "name": "WnbHaze",
+      "to": 116
+    },
+    {
+      "name": "EXTRMZTA",
+      "to": 116
+    },
+    {
+      "name": "chefke",
       "to": 115
     },
     {
-      "name": "Sedes1337",
+      "name": "LocoPacoz",
       "to": 115
     },
     {
-      "name": "Amilon",
+      "name": "Handflatan1",
       "to": 115
     },
     {
-      "name": "IzerJane",
+      "name": "Xmyself",
       "to": 115
     },
     {
-      "name": "Wardy123",
+      "name": "RedbullX",
       "to": 114
     },
     {
-      "name": "Teevs",
+      "name": "Ohrius",
       "to": 114
-    },
-    {
-      "name": "Pushy",
-      "to": 113
-    },
-    {
-      "name": "Batta",
-      "to": 112
     }
   ]
 }
