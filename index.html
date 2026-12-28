@@ -100,6 +100,10 @@ ul.tight { margin: 6px 0 0 18px; padding: 0; }
 ul.tight li { margin: 3px 0; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--accent); color: var(--accent-ink); padding: 8px 14px; border-radius: 6px; font-weight: 500; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .toast.on { opacity: 1; }
+/* "This advice didn't work" under each advice card (28th December 2026): copies a short report and opens the guild Discord */
+.fb { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fb a { display: inline-block; padding: .3em .8em; border-radius: .5em; background: #5865f2; color: #fff; font-weight: 700; font-size: 12.5px; text-decoration: none; }
+.fb span { color: var(--muted); font-size: 12px; }
 .drop { margin-top: 12px; border: 1.5px dashed var(--line); border-radius: 8px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; }
 .drop.over, .drop:focus-visible { border-color: var(--accent); color: var(--fg); }
 .thumbs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
@@ -4539,6 +4543,33 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const a = document.getElementById('hsIn'), b = document.getElementById('hsOut');
     if (a) paint(D, a, ''); if (b) paint(D, b, '2');
   }).catch(() => {});
+})();
+</script>
+<script>
+// "This advice didn't work?" under each advice card: copies which card it was and what it said, then opens the guild Discord,
+// where the member pastes it with a screenshot of the skill or a video of the boss. The site has no storage, so Discord holds the uploads.
+(function () {
+  const INVITE = 'https://discord.gg/BfPfB3erwG';
+  const SKIP = { whoCard: 1, statCard: 1, recCard: 1 };   // the "who are you" and "your numbers" cards give no advice
+  function say(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
+  function report(card) {
+    const h = card.querySelector('h2'), ans = card.querySelector('.answer, #svBody, .prebody, #coOut');
+    const said = ans ? ans.innerText.replace(/\s+/g, ' ').trim().slice(0, 400) : '';
+    return 'Advice that didn\'t work: ' + (h ? h.innerText.trim() : card.id) + '\n' +
+      (said ? 'The site said: ' + said + '\n' : '') +
+      'What happened instead: \n(attach a screenshot of the skill or a video of the boss)\nFrom minmaxstory.com, ' + new Date().toISOString().slice(0, 10);
+  }
+  document.querySelectorAll('main .card[id]').forEach(card => {
+    if (SKIP[card.id] || !card.querySelector('h2')) return;
+    const box = document.createElement('div'); box.className = 'fb';
+    const a = document.createElement('a'); a.href = INVITE; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'This advice didn\'t work?';
+    const s = document.createElement('span'); s.textContent = 'Opens our Discord: paste the note we copy for you and add a screenshot or a boss video.';
+    a.addEventListener('click', () => {
+      const text = report(card);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say('Copied. Paste it in Discord with your screenshot or video (over 20 MB? share a YouTube or Drive link).'), () => {});
+    });
+    box.append(a, s); card.append(box);
+  });
 })();
 </script>
 </body>
