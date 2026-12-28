@@ -584,6 +584,92 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
 .upbest { display: grid; grid-template-columns: auto minmax(70px, 1fr) auto; gap: 4px 10px; font-size: 14px; margin-top: 6px; align-items: center; }
 .upbest .bar { display: block; justify-self: start; height: 8px; border-radius: 4px; background: var(--accent); min-width: 2px; }
 @media (max-width: 600px) { .uppot { grid-template-columns: 1fr 1fr; } .upgrid { grid-template-columns: 1fr 1fr; } }
+
+/* ---- overhaul: your page = your character, Step 1 upload, Step 2 plan, setups, stats, then the detail tools as tiles ---- */
+.stepk { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: linear-gradient(#9a6bd0, #7a4bb0); border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
+button.link { background: none; border: 0; box-shadow: none; text-shadow: none; color: #17717e; padding: 4px 2px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+button.link:active { transform: none; }
+.answer button.ghost { background: transparent; color: #fff; border-color: #7fb6c4; box-shadow: none; text-shadow: none; }
+.hero { padding: 14px 16px 10px; }
+.hero .mehead { margin-bottom: 10px; padding-bottom: 10px; }
+.hero .mehead .meav, .hero .mehead .mename { display: none; }
+.herogrid { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 20px; align-items: center; }
+.herostage { border-radius: 18px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 0 2px #c9c3b6, 0 8px 18px rgba(60, 40, 70, .22); }
+.herostage .stsky { height: 230px; }
+.heroinfo .hname { font-size: 32px; font-weight: 800; color: #3b2a4d; line-height: 1.1; }
+.heroinfo .hjob { font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.heroinfo .hcp { margin-top: 14px; max-width: 360px; }
+.hstat { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; line-height: 1.45; }
+.hstat.ok { background: #e3f4e4; border: 1px solid #a9d8ad; color: #1d5a26; }
+.hstat.todo { background: #fff3cf; border: 1px solid #e8c96a; color: #6b4a00; }
+.hbtns { margin-top: 12px; }
+#whoFold { margin-top: 12px; }
+#statCard .stsky { display: none; }
+#statCard .stgame { box-shadow: 0 0 0 2px #c9c3b6; }
+.upsteps { margin: 10px 0 0; padding-left: 22px; }
+.upalt { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.upsaved { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: #e3f4e4; border: 1px solid #a9d8ad; }
+.upsaved .tick { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #3d8f38; color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 17px; }
+.upsaved .note { margin-top: 2px; }
+.upsaved button { padding: 5px 12px; font-size: 13.5px; }
+.planempty { margin-top: 10px; padding: 16px; border-radius: 12px; border: 2px dashed #d8c08a; background: #fffaf0; }
+.planempty .pe1 { font-size: 17px; font-weight: 800; color: #2c3340; margin-bottom: 4px; }
+.plantop .what { font-size: 26px; }
+.pbtn { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; }
+.pbtn .pdone:not(.primary) { padding: 5px 12px; font-size: 13.5px; background: linear-gradient(#6fcf6a, #3d9f38); border-color: #2f7d2b; box-shadow: 0 2px 0 #2a6d26; }
+h3.planh { margin: 18px 0 4px; }
+ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.prow { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #e6d6ae; }
+.pnum { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #17717e; background: #e2f3f5; border: 2px solid #9fd3da; }
+.prow .svt { font-size: 16px; }
+.prow .note { margin-top: 3px; line-height: 1.5; }
+.planask { margin-top: 16px; padding: 14px; border-radius: 12px; background: #f6effc; border: 1px solid #d9c6ee; }
+.paq { margin-top: 10px; }
+.paqq { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+.svopt.sm { padding: 6px 10px; font-size: 13.5px; }
+.tools { margin-top: 26px; }
+.toolh { border-bottom: 0; padding-bottom: 0; font-size: 22px; color: #3b2a4d; }
+.tools > .note { margin-top: 2px; color: #4f4259; }
+.toolnav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0 14px; }
+.tooltile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; background: linear-gradient(#fffdf7, #f5ecda); border: 2px solid var(--gold); color: #2c3340; text-shadow: none; box-shadow: 0 2px 0 #cfa94f; }
+.tooltile b { font-size: 14.5px; }
+.tooltile span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.tooltile.on { background: linear-gradient(#3cc4d2, #1d97ab); border-color: #16798a; box-shadow: 0 2px 0 #12626f; }
+.tooltile.on b, .tooltile.on span { color: #fff; }
+.tools > .card.tool { margin-top: 0; }
+.invtop { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.invk { padding: 12px 14px; border-radius: 12px; color: #fff; }
+.invk.weak { background: linear-gradient(#c8584f, #a3372f); }
+.invk.room { background: linear-gradient(#24424f, #1b3540); }
+.invk .k { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.invk .v { font-size: 20px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
+.invk .s { font-size: 13px; opacity: .92; margin-top: 3px; }
+.invgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.invt { padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid #e6d6ae; display: flex; flex-direction: column; gap: 4px; }
+.invt.isweak { border: 2px solid #c8584f; }
+.invt.isroom { border: 2px solid #2a6b80; }
+.invt .sl { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.invt .nm { font-weight: 800; font-size: 15px; color: #2c3340; }
+.qbar { height: 7px; border-radius: 4px; background: #efe5cf; overflow: hidden; }
+.qbar span { display: block; height: 100%; background: linear-gradient(90deg, #e0a13b, #3d9f38); }
+.ip { margin-top: 4px; font-size: 13px; }
+.ip .rk { display: inline-block; color: #fff; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-right: 6px; }
+.ip .ln { margin-top: 2px; line-height: 1.45; }
+.ia { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: auto; padding-top: 4px; }
+.ia select { font-size: 13px; padding: 4px 6px; }
+@media (max-width: 680px) { .invtop { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .toolnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+  .herogrid { grid-template-columns: 1fr; gap: 12px; }
+  .heroinfo { text-align: center; }
+  .heroinfo .hcp { margin-left: auto; margin-right: auto; }
+  .hbtns { justify-content: center; }
+  .heroinfo .hname { font-size: 28px; }
+  .toolnav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .prow { grid-template-columns: 1fr; gap: 6px; padding: 12px; }
+  .pnum { width: 28px; height: 28px; font-size: 13px; }
+  .plantop .what { font-size: 22px; }
+}
 </style>
 </head>
 <body>
@@ -606,61 +692,55 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
 <main class="one">
 <div class="stack">
 
-  <div class="card" id="whoCard">
+  <div class="card hero" id="whoCard">
     <div class="mehead" id="meHead"></div>
-    <div class="pick">
-      <label class="f"><span class="l">Who are you?</span><select id="who"></select></label>
-      <label class="f sm"><span class="l">Job</span><select id="job"></select></label>
-      <label class="f"><span class="l">How strong (combat power)</span><select id="tier"></select></label>
+    <div class="herogrid">
+      <div class="herostage" id="heroStage"></div>
+      <div class="heroinfo" id="heroInfo"></div>
     </div>
-    <p class="note" id="whoNote" style="margin-top:10px"></p>
-    <details class="fold" id="adjust"><summary>Adjust what we assume about you</summary>
-      <p class="note" style="margin-top:8px">Only the numbers below change the advice. Your character screen has them; pick the nearest.</p>
-      <div class="pick" id="adjForm"></div>
+    <details class="fold" id="whoFold"><summary>Not you, or the wrong job?</summary>
+      <div class="pick">
+        <label class="f"><span class="l">Who are you?</span><select id="who"></select></label>
+        <label class="f sm"><span class="l">Job</span><select id="job"></select></label>
+        <label class="f"><span class="l">How strong (combat power)</span><select id="tier"></select></label>
+      </div>
+      <p class="note" id="whoNote" style="margin-top:10px"></p>
+      <div id="adjust"><p class="note" style="margin-top:8px">No screenshots yet, so these are guesses from your combat power. Change any that are far off.</p>
+        <div class="pick" id="adjForm"></div></div>
     </details>
   </div>
 
   <div class="card" id="upCard">
-    <h2>Upload your screenshots: get your upgrade plan</h2>
-    <p class="note" style="margin-top:4px">Screenshot two kinds of screen in the game and drop them here. The page reads the numbers on your own device (nothing is sent anywhere), you check the few it is unsure about, and you get one answer: what to do first to get stronger.</p>
-    <ol class="upsteps">
-      <li><b>Your stats:</b> Character → the stat list. Scroll down and take a screenshot of each part, from CP down to All Skill Levels (three or four screenshots).</li>
-      <li><b>Your items:</b> Equipment → tap an item → Enhance → <b>Potential Options</b>. One screenshot per item shows its potential and its bonus potential. Do as many items as you like.</li>
-    </ol>
+    <div class="stepk">Step 1</div>
+    <h2>Upload your screenshots</h2>
+    <div id="upFresh">
+      <p class="note" style="margin-top:6px">Two kinds of screen from the game, once. The page reads the numbers on your own device (nothing is sent anywhere), you check the few it is unsure about, and from then on it works everything out for you.</p>
+      <ol class="upsteps">
+        <li><b>Your stats:</b> Character → the stat list. Scroll down and take a screenshot of each part, from CP down to All Skill Levels (three or four screenshots).</li>
+        <li><b>Your items:</b> Equipment → tap an item → Enhance → <b>Potential Options</b>. One screenshot per item shows its potential and its bonus potential. Do as many items as you like.</li>
+      </ol>
+    </div>
+    <div class="upsaved" id="upSaved" hidden></div>
     <label class="updrop" id="upDrop" tabindex="0"><input type="file" id="upFile" accept="image/*" multiple hidden><span class="big">Choose screenshots</span><span class="note">or drop them here, or paste one with Ctrl+V</span></label>
+    <div class="upalt" id="upAlt"><button type="button" class="link" id="upType">Type my numbers instead</button></div>
     <div class="upstat" id="upStat" hidden></div>
     <div id="upReview"></div>
-    <div id="upPlan"></div>
-  </div>
-
-  <div class="card" id="statCard">
-    <h2>Your character</h2>
-    <div class="stwrap">
-      <div class="stgame" id="stGame"></div>
-      <div class="stside" id="stSide"></div>
-    </div>
-    <details class="fold stmore" id="stMore"><summary>All your other stats: which are good and which preset they are for</summary>
-      <div class="stlist" id="stMoreList"></div>
-    </details>
-    <details class="fold" id="stOwn"><summary>My own numbers: copy them from your character screen</summary>
-      <p class="note" style="margin-top:8px">Type them as the game shows them (815M 323K, 208.1%, 68,682). Crit rate, crit damage, attack speed, damage, final damage and min/max also update the advice on the rest of the page. Saved on this device.</p>
-      <div class="stin" id="stIn"></div>
-      <div class="row" style="margin-top:10px"><button id="stClear">Clear my numbers</button></div>
-    </details>
-  </div>
-
-  <div class="card" id="recCard" hidden>
-    <h2>Your guild record</h2>
-    <div id="recBody"></div>
   </div>
 
   <div class="card" id="svCard">
-    <h2>What should I upgrade next?</h2>
+    <div class="stepk">Step 2</div>
+    <h2>Your upgrade plan</h2>
     <div id="svBody"></div>
   </div>
 
+  <div class="card" id="invCard">
+    <h2>Your items</h2>
+    <div id="invBody"></div>
+  </div>
+
   <div class="card" id="preCard">
-    <h2>Presets: what to wear where</h2>
+    <h2>Your setup for every mode</h2>
+    <p class="note" style="margin-top:4px">What to wear, which stats count and which companions to take, for each part of the game.</p>
     <div class="pre">
       <div class="premenu" id="preMenu"></div>
       <div class="presub" id="preSub"></div>
@@ -668,6 +748,15 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
     </div>
   </div>
 
+  <div class="card" id="recCard" hidden>
+    <h2>Your guild record</h2>
+    <div id="recBody"></div>
+  </div>
+
+  <section class="tools" id="tools">
+    <h2 class="toolh">Every part of the game, in detail</h2>
+    <p class="note">The plan above sends you to the right one. Pick any to look closer.</p>
+    <nav class="toolnav" id="toolNav"></nav>
   <div class="card" id="cubeCard">
     <h2>Cubing</h2>
     <div class="pick" style="margin-top:8px">
@@ -822,6 +911,8 @@ button.spot span { transform: translateY(62%); } button.spot span i { font-style
     <div class="bars" id="cmpBars" hidden></div>
     <p class="note" id="cmpWhy" style="margin-top:8px"></p>
   </div>
+
+  </section>
 
   <p class="foot" id="foot"></p>
 </div>
@@ -3567,7 +3658,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function cmSave() {
     const slot = $('cSlot').value, kind = $('ckKind').value, lines = [1, 2, 3].map(i => ({ stat: $('ckS' + i).value, value: parseFloat($('ckV' + i).value) || 0 })).filter(l => l.value);
     if (!lines.length) { $('ckSaved').textContent = 'Pick the lines first.'; return; }
-    G.myCube.items[cmKey(slot, kind)] = { slot, kind, rank: $('cRank').value, pity: +$('ckPity').value || 0, lines }; persist();
+    invMigrate(); invPut({ slot, kind, rank: $('cRank').value, pity: +$('ckPity').value || 0, lines, invId: G.wear[slot], name: '' }); persist(); invPaint();
     delete cmCache[cmKey(slot, kind)];
     const n = Object.keys(G.myCube.items).length;
     $('ckSaved').textContent = 'Saved: ' + slot + (kind === 'bonus' ? ' (bonus potential)' : '') + '. ' + n + (n === 1 ? ' item' : ' items') + ' saved — the next one: pick it at the top of the card.';
@@ -3577,7 +3668,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const it = G.myCube.items[key]; if (!it) return;
     $('cSlot').value = it.slot; $('cRank').value = it.rank; $('ckKind').value = it.kind; G.cube = { slot: it.slot, rank: it.rank };
     if ([...$('ckPity').options].some(o => +o.value === +it.pity)) $('ckPity').value = String(it.pity);
-    cubeGeneral(); ckStats(it.lines); ckRun(); $('cubeCheck').open = true; $('cubeCheck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    cubeGeneral(); ckStats(it.lines); ckRun(); toolOpen('cubeCard'); $('cubeCheck').open = true; $('cubeCheck').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function cmHero(el, rows, bonus) {
     const k = bonus ? 'bonus cube next' : 'cube next', cubeW = bonus ? 'bonus cube' : 'cube';
@@ -4171,54 +4262,55 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function svCrit() { const c = G.sv && G.sv.done && G.sv.a.crit; if (!c || c === 'skip') return; if (c === '100') { if (assumed().c.critRate < 100) G.ov.critRate = '100'; } else G.ov.critRate = c; }
   const svSize = g => g >= 25 ? 'very big' : g >= 8 ? 'big' : g >= 2 ? 'worth doing' : 'small';
   const svRound = n => n >= 10000 ? Math.round(n / 1000) * 1000 : n >= 1000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10;
-  function svCompute() {
-    const a = G.sv.a, out = [], later = [], free = [];
+  function svCompute(opt) {
+    opt = opt || {};
+    const a = G.sv.a, out = [], later = [], free = [], has = k => a[k] != null && a[k] !== '';
     // star force: every item from where it is to the next safe stop
     const n = +a.sf, sfStep = (type, from, to) => { let g = 0, sc = 0; for (let k = from; k < to; k++) { const r = STARFORCE.rank(SF, [Object.assign({}, SF_TYPICAL[type], { stars: k })], V.vMix, EQUIP.keyFor, mainName, { destroyResetTo: 12 })[0]; if (!r || !isFinite(r.expScrolls)) break; g += r.gain; sc += r.expScrolls; } return { g, sc }; };
-    if (n < 20) {
+    if (!has('sf')) {} else if (n < 20) {
       const to = n < 17 ? 17 : n + 1, A = sfStep('armour', n, to), B = sfStep('accessory', n, to), per = Math.round((A.sc + B.sc) / 2);
-      out.push({ id: 'sf', gain: 8 * A.g + 6 * B.g, title: n < 17 ? 'Star force: take every item to ★17' : 'Star force: ★' + to + ' on every item', how: (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + svRound(per) + ' star force scrolls an item on average.', uses: 'star force scrolls, mesos', go: () => { $('sfStar').value = String(n); sfPaint(); return 'sfCard'; } });
+      out.push({ id: 'sf', set: [['sf', to >= 19 ? '20' : to >= 18 ? '18' : '17']], gain: 8 * A.g + 6 * B.g, title: n < 17 ? 'Star force: take every item to ★17' : 'Star force: ★' + to + ' on every item', how: (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + svRound(per) + ' star force scrolls an item on average.', uses: 'star force scrolls, mesos', go: () => { $('sfStar').value = String(n); sfPaint(); return 'sfCard'; } });
     } else later.push('Star force past ★20 — a failed try can destroy the item, so only with scrolls to spare.');
     // scrolling: slots are full for nearly everyone, so the question is what sits in them. A free (epic / boss) scroll that
     // beats the bought one is worth the difference; someone who never used theirs is taken to hold about 20, a few used = about 8 left.
     const Mo = scModel(), reg = Mo.buy.reg || Mo.all.slice().sort((x, y) => Mo.E(y, 2) - Mo.E(x, 2))[0], scA = ['shop', 'some', 'all', 'empty'].includes(a.sc) ? a.sc : 'some';
     const scOpen = () => { $('scMine').open = true; return 'scCard'; };
-    if (scA === 'empty' && reg) out.push({ id: 'sc', gain: 45 * Mo.E(reg, 2), title: 'Scrolling: fill your empty scroll slots', how: 'Epic and boss scrolls first, then ' + esc(reg.name) + ' on the rest. An empty slot is damage you are not using.', uses: 'your free scrolls, spell trace, mesos', go: scOpen });
+    if (!has('sc')) {} else if (scA === 'empty' && reg) out.push({ id: 'sc', set: [['sc', 'all']], gain: 45 * Mo.E(reg, 2), title: 'Scrolling: fill your empty scroll slots', how: 'Epic and boss scrolls first, then ' + esc(reg.name) + ' on the rest. An empty slot is damage you are not using.', uses: 'your free scrolls, spell trace, mesos', go: scOpen });
     else if (scA !== 'all' && reg) { const better = SC_FREE.filter(x => !x.slotOnly && Mo.E(x, 2) > Mo.E(reg, 2)), diff = better.length ? better.reduce((t, x) => t + Mo.E(x, 2) - Mo.E(reg, 2), 0) / better.length : 0;
-      out.push({ id: 'sc', gain: (scA === 'shop' ? 20 : 8) * diff, title: 'Scrolling: get your epic and boss scrolls onto your items', how: 'They are stronger than the scrolls you buy. Reset an item that holds only spell trace scrolls and scroll it again, free scrolls first. Never reset an item that already holds free scrolls.', uses: 'your free scrolls, spell trace, mesos', go: scOpen }); }
+      out.push({ id: 'sc', set: [['sc', 'all']], gain: (scA === 'shop' ? 20 : 8) * diff, title: 'Scrolling: get your epic and boss scrolls onto your items', how: 'They are stronger than the scrolls you buy. Reset an item that holds only spell trace scrolls and scroll it again, free scrolls first. Never reset an item that already holds free scrolls.', uses: 'your free scrolls, spell trace, mesos', go: scOpen }); }
     else later.push('Scrolling — your free scrolls are all in use. Put new epic and boss scrolls on as you get them.');
     // cubing: an item whose lines do nothing, at the rank they said
     const junkOf = rank => { const e = poolsFor('Bottom', rank).line1.find(x => /Max HP|Defense/.test(x.stat)) || poolsFor('Bottom', rank).line1[0]; return { stat: e.stat, value: e.value }; };
     const cube = (rank, kind) => { const j = junkOf(rank); return cmScore({ slot: 'Bottom', rank, kind, pity: 0, lines: [j, j, j] }).s; };
     const dead = +a.dead, rk = RANKS.includes(a.rank) ? a.rank : 'unique', rkName = rk.charAt(0).toUpperCase() + rk.slice(1);
-    if (dead > 0) { const s = cube(rk, 'regular'); out.push({ id: 'cube', gain: dead * s.ev * 1.5, title: 'Cubing: reroll the items with dead lines', how: 'Any item with three lines that do nothing: cube it until one great line or two fine ones show. Start with the worst item.', uses: 'cubes, mesos', go: () => { $('cRank').value = rk; $('cRank').dispatchEvent(new Event('input')); return 'cubeCard'; } }); }
+    if (opt.items || !has('dead')) {} else if (dead > 0) { const s = cube(rk, 'regular'); out.push({ id: 'cube', set: [['dead', '0']], gain: dead * s.ev * 1.5, title: 'Cubing: reroll the items with dead lines', how: 'Any item with three lines that do nothing: cube it until one great line or two fine ones show. Start with the worst item.', uses: 'cubes, mesos', go: () => { $('cRank').value = rk; $('cRank').dispatchEvent(new Event('input')); return 'cubeCard'; } }); }
     else if (rk !== 'mystic') later.push('Cubing — your lines all count. Cube only an item that is close to its rank-up; save the rest.');
     else later.push('Cubing — your lines all count. Save your cubes for new items.');
     // bonus potential: same working, at the rank they are at (a higher rank rolls bigger lines, so a dead item there costs more)
     const brk = a.brank === 'none' || !a.brank ? 'epic' : a.brank, bdead = a.brank === 'none' || !a.brank ? 12 : +a.bdead || 0;
     const bGo = () => { $('cRank').value = brk; $('cRank').dispatchEvent(new Event('input')); $('ckKind').value = 'bonus'; $('ckKind').dispatchEvent(new Event('input')); $('cubeCheck').open = true; return 'cubeCard'; };
-    if (bdead > 0) { const s = cube(brk, 'bonus'); out.push({ id: 'bonus', gain: bdead * s.ev * 1.5, title: a.brank === 'none' || !a.brank ? 'Bonus potential: start on it' : 'Bonus potential: reroll the items with dead bonus lines', how: 'It works like cubing, with bonus cubes: reroll an item until one great line or two fine ones show. The lists are on the Cubing card with Potential set to Bonus.', uses: 'bonus cubes, mesos', go: bGo }); }
+    if (opt.items || !has('brank')) {} else if (bdead > 0) { const s = cube(brk, 'bonus'); out.push({ id: 'bonus', set: [['brank', a.brank === 'none' || !a.brank ? 'epic' : a.brank], ['bdead', '0']], gain: bdead * s.ev * 1.5, title: a.brank === 'none' || !a.brank ? 'Bonus potential: start on it' : 'Bonus potential: reroll the items with dead bonus lines', how: 'It works like cubing, with bonus cubes: reroll an item until one great line or two fine ones show. The lists are on the Cubing card with Potential set to Bonus.', uses: 'bonus cubes, mesos', go: bGo }); }
     else later.push('Bonus potential — your lines all count. Use bonus cubes only on an item that is close to its rank-up.');
     // Hero Power ability: everyone locks and rerolls, so what is left to gain is the colour of the lines. A window of
     // damage lines at the answered rank against the same lines one rank up.
     const ar = RAR.includes(a.ab) ? a.ab : 'unique';
-    if (ar !== 'mystic') {
+    if (!has('ab')) {} else if (ar !== 'mystic') {
       const u = unitValues(V.vMix), slots = (G.ab && G.ab.slots) || 6, mid = (st, r) => { const x = ABILITY.POOL[st].r[r]; return x ? (x[0] + x[1]) / 2 : 0; };
       const live = ABILITY.STATS.filter(st => ABILITY.POOL[st].key && ABILITY.POOL[st].key !== 'expGain' && ABILITY.POOL[st].r[ar]).sort((x, y) => ABILITY.lineValue(y, mid(y, ar), u) - ABILITY.lineValue(x, mid(x, ar), u));
       const lines = []; for (let i = 0; i < slots; i++) { const st = live[i % live.length]; lines.push({ stat: st, value: mid(st, ar) }); }
       // what is left: half the window moved up one rank (the other half is taken as already above the answer or never landing)
       const nr = RAR[RAR.indexOf(ar) + 1], nextUp = nr.charAt(0).toUpperCase() + nr.slice(1);
       let g = 0; for (const l of lines) { const hi = mid(l.stat, nr); if (hi) g += Math.max(0, ABILITY.lineValue(l.stat, hi, u) - ABILITY.lineValue(l.stat, l.value, u)); } g *= 0.5;
-      out.push({ id: 'ab', gain: g, title: 'Hero Power: reroll for ' + nextUp + ' lines', how: 'Lock the lines you want to keep and reroll the rest. Keep a new line when it is a damage stat in ' + nextUp + ' or better. Every extra lock costs more medals, so leave your weakest lines unlocked.', uses: 'Medals of Honor', go: () => { $('hpMine').open = true; return 'hpCard'; } });
+      out.push({ id: 'ab', set: [['ab', nr]], gain: g, title: 'Hero Power: reroll for ' + nextUp + ' lines', how: 'Lock the lines you want to keep and reroll the rest. Keep a new line when it is a damage stat in ' + nextUp + ' or better. Every extra lock costs more medals, so leave your weakest lines unlocked.', uses: 'Medals of Honor', go: () => { $('hpMine').open = true; return 'hpCard'; } });
     } else later.push('Hero Power ability — your lines are near the top already. Reroll only the weakest one.');
     // Hero's Journey: the reroll currency piles up, so the plan is to keep rerolling a node until its Attack line is high, then
     // lock that line and reroll for the third one. What is left = the Attack lines against the tier above the next (half of it
     // counted), or, with Attack at the top, the damage third lines from Epic to Legendary.
     const jt = Math.min(7, Math.max(1, +a.jn || 5)), chs = CHAPTERS.filter(c => c <= assumed().chapter), jv = (L, t) => L.key && L.key !== 'expGain' ? Math.max(0, V.vMix(L.key, L.values[t - 1])) : 0;
-    if (jt > 1) { const aim = Math.max(1, jt - 2); let g = 0; for (const c of chs) { const L = JOURNEY.ladder(J, c, 1); g += Math.max(0, jv(L, aim) - jv(L, jt)); }
-      out.push({ id: 'jn', gain: g * 0.5, title: 'Hero\'s Journey: reroll your Attack lines up to ' + TIERN[aim - 1].replace('+', ''), how: 'Reroll a node until its Attack line is ' + esc(TIERN[aim - 1].replace('+', '')) + ' or better, then lock that line. Lowest Attack line first. Only one line per node can be locked.', uses: 'journey tickets, lock currency, mesos', go: () => 'jnCard' }); }
+    if (!has('jn')) {} else if (jt > 1) { const aim = Math.max(1, jt - 2); let g = 0; for (const c of chs) { const L = JOURNEY.ladder(J, c, 1); g += Math.max(0, jv(L, aim) - jv(L, jt)); }
+      out.push({ id: 'jn', set: [['jn', String(aim)]], gain: g * 0.5, title: 'Hero\'s Journey: reroll your Attack lines up to ' + TIERN[aim - 1].replace('+', ''), how: 'Reroll a node until its Attack line is ' + esc(TIERN[aim - 1].replace('+', '')) + ' or better, then lock that line. Lowest Attack line first. Only one line per node can be locked.', uses: 'journey tickets, lock currency, mesos', go: () => 'jnCard' }); }
     else { let g = 0; for (const c of chs) { const L = JOURNEY.ladder(J, c, 3); g += Math.max(0, jv(L, 3) - jv(L, 5)); }
-      if (g * 0.5 >= 0.3) out.push({ id: 'jn', gain: g * 0.5, title: 'Hero\'s Journey: keep Attack locked, reroll for the third line', how: 'On chapters where the third line is a damage stat, reroll with the Attack line locked until the third line is Legendary or better. Skip chapters where the third line adds no damage.', uses: 'lock currency, mesos', go: () => 'jnCard' });
+      if (g * 0.5 >= 0.3) out.push({ id: 'jn3', gain: g * 0.5, title: 'Hero\'s Journey: keep Attack locked, reroll for the third line', how: 'On chapters where the third line is a damage stat, reroll with the Attack line locked until the third line is Legendary or better. Skip chapters where the third line adds no damage.', uses: 'lock currency, mesos', go: () => 'jnCard' });
       else later.push('Hero\'s Journey — your Attack lines are at the top. The third lines have little left to give.'); }
     if (a.boss === 'no') free.push('Use every Boss Raid ticket each week — they do not carry over. The Boss tickets card says which boss.');
     free.push('Check your seven companions against the Companions card — swapping costs nothing.');
@@ -4226,35 +4318,217 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const keep = out.filter(x => x.gain >= 0.3); for (const x of out) if (x.gain < 0.3) later.push(x.title.split(':')[0] + ' — little left to gain for now.');
     return { rows: keep, later, free };
   }
+  // ================= Your items: every item uploaded is kept (spares too), one per slot is the one you wear =================
+  // G.inv holds every item read from a screenshot (id = slot + item name), G.wear[slot] the one worn. The worn one is copied into
+  // G.myCube.items, which the plan and the Cubing card already use. Presets pick the best of your items for each mode.
+  const RANK_COL = { epic: '#9b59d0', unique: '#d9a21b', legendary: '#3fae4a', mystic: '#e0559b' };
+  function invMigrate() {
+    if (G.inv) return; G.inv = []; G.wear = {};
+    for (const it of Object.values((G.myCube || {}).items || {})) { const id = it.slot + '|' + it.slot; let e = G.inv.find(x => x.id === id); if (!e) { e = { id, name: '', slot: it.slot, pots: {} }; G.inv.push(e); } e.pots[it.kind] = { rank: it.rank, pity: it.pity || 0, lines: it.lines }; G.wear[it.slot] = id; }
+  }
+  function invSync(slot) {
+    const e = (G.inv || []).find(x => x.id === (G.wear || {})[slot]);
+    for (const k of ['regular', 'bonus']) { const key = cmKey(slot, k); if (e && e.pots[k]) G.myCube.items[key] = Object.assign({ slot, kind: k }, e.pots[k]); else delete G.myCube.items[key]; delete cmCache[key]; }
+  }
+  // one read potential (an entry of UP.items) into the inventory, worn straight away
+  function invPut(u) {
+    const lines = u.lines.filter(l => l.stat && l.value != null && isFinite(l.value)).map(l => ({ stat: l.stat, value: l.value })); if (!lines.length) return false;
+    invMigrate();
+    const id = u.invId || (u.slot + '|' + (u.name || u.slot)); u.invId = id;
+    let e = G.inv.find(x => x.id === id); if (!e) { e = { id, name: u.name || '', slot: u.slot, pots: {} }; G.inv.push(e); }
+    if (e.slot !== u.slot) { if (G.wear[e.slot] === id) { delete G.wear[e.slot]; invSync(e.slot); } e.slot = u.slot; }
+    if (u.name) e.name = u.name;
+    e.pots[u.kind] = { rank: u.rank, pity: u.rank === 'mystic' ? 0 : +u.pity || 0, lines }; e.at = Date.now();
+    G.wear[u.slot] = id; invSync(u.slot); return true;
+  }
+  const lineKey = (slot, rank, stat) => { const P = poolsFor(slot, rank), e = [].concat(P.line1, P.line2, P.line3).find(x => x.stat === stat); return e && e.key; };
+  // what a potential's lines are worth (% damage) with a valuer, and what the best roll at its rank would be
+  function potWorth(slot, pot, val) { let t = 0; for (const l of pot.lines) { const k = lineKey(slot, pot.rank, l.stat); if (k) t += Math.max(0, val(k, l.value) || 0); } return t; }
+  function potBest(slot, rank, val) { const P = poolsFor(slot, rank); let t = 0; for (const pool of [P.line1, P.line2 || P.line1, P.line3 || P.line1]) t += Math.max(0, ...pool.filter(e => e.key).map(e => val(e.key, e.value) || 0)); return t; }
+  const itemWorth = (e, val) => (e.pots.regular ? potWorth(e.slot, e.pots.regular, val) : 0) + (e.pots.bonus ? potWorth(e.slot, e.pots.bonus, val) : 0);
+  function invScore(e) {
+    let now = 0, best = 0;
+    for (const k of ['regular', 'bonus']) { const p = e.pots[k]; if (!p) continue; now += potWorth(e.slot, p, V.vMix); best += potBest(e.slot, p.rank, V.vMix); }
+    return { now, best, room: Math.max(0, best - now), q: best > 0 ? Math.min(1, now / best) : 0 };
+  }
+  function invPaint() {
+    const el = $('invBody'); if (!el) return; invMigrate();
+    const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]), n: G.inv.filter(x => x.slot === sl).length }));
+    const have = worn.filter(w => w.e).map(w => Object.assign(w, { sc: invScore(w.e) }));
+    $('invCard').hidden = false;
+    if (!have.length) { el.innerHTML = '<p class="note" style="margin-top:6px">Upload the Potential Options screen of each item in Step 1 and it is saved here straight away: every item you own, spares too. Then this card shows your weakest item, where there is most to gain, and the best of your items for every mode below.</p>'; return; }
+    const weak = have.slice().sort((a, b) => a.sc.q - b.sc.q)[0], room = have.slice().sort((a, b) => b.sc.room - a.sc.room)[0];
+    const pct = x => Math.round(x * 100) + '%', dmg = x => '+' + (Math.round(x * 10) / 10) + '% damage';
+    let h = '<div class="invtop"><div class="invk weak"><div class="k">weakest item</div><div class="v">' + esc(weak.e.name || weak.sl) + '</div><div class="s">' + esc(weak.sl) + ' · its lines are ' + pct(weak.sc.q) + ' of the best roll it could have</div></div>' +
+      '<div class="invk room"><div class="k">most room to improve</div><div class="v">' + esc(room.e.name || room.sl) + '</div><div class="s">' + esc(room.sl) + ' · about ' + dmg(room.sc.room) + ' more if every line were its best roll</div></div></div>';
+    const miss = worn.filter(w => !w.e).map(w => w.sl);
+    h += '<div class="invgrid">' + worn.filter(w => w.e).map(w => {
+      const sc = w.sc, pot = (k, lab) => { const p = w.e.pots[k]; if (!p) return '<div class="ip none"><span class="note">' + lab + ': not read</span></div>'; return '<div class="ip"><span class="rk" style="background:' + RANK_COL[p.rank] + '">' + esc(p.rank.charAt(0).toUpperCase() + p.rank.slice(1)) + '</span><span class="note">' + lab + '</span><div class="ln">' + p.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join('<br>') + '</div></div>'; };
+      const others = G.inv.filter(x => x.slot === w.sl);
+      return '<div class="invt' + (w === weak ? ' isweak' : '') + (w === room ? ' isroom' : '') + '"><div class="sl">' + esc(w.sl) + (w.n > 1 ? ' <span class="chip">' + w.n + ' owned</span>' : '') + '</div><div class="nm">' + esc(w.e.name || '—') + '</div>' +
+        '<div class="qbar"><span style="width:' + Math.max(3, Math.round(sc.q * 100)) + '%"></span></div><div class="note">' + pct(sc.q) + ' of the best roll' + (sc.room > 0.05 ? ' · ' + dmg(sc.room) + ' left' : '') + '</div>' +
+        pot('regular', 'Potential') + pot('bonus', 'Bonus') +
+        '<div class="ia">' + (others.length > 1 ? '<select class="invwear" data-sl="' + esc(w.sl) + '">' + others.map(x => '<option value="' + esc(x.id) + '"' + (x.id === w.e.id ? ' selected' : '') + '>Wearing: ' + esc(x.name || x.slot) + '</option>').join('') + '</select>' : '') +
+        '<button class="link invedit" data-id="' + esc(w.e.id) + '">change</button><button class="link invdel" data-id="' + esc(w.e.id) + '">remove</button></div></div>';
+    }).join('') + '</div>' + (miss.length ? '<p class="note" style="margin-top:10px"><b>Not uploaded yet:</b> ' + esc(miss.join(', ')) + '. Add them in Step 1 (spares too) and they are compared here and used in your setups.</p>' : '') +
+      '<p class="note" style="margin-top:6px">“Best roll” is the best three lines the item could roll at its rank, valued for your own character.</p>';
+    el.innerHTML = h;
+    el.querySelectorAll('.invwear').forEach(s => s.addEventListener('change', () => { G.wear[s.dataset.sl] = s.value; invSync(s.dataset.sl); persist(); recompute(); }));
+    el.querySelectorAll('.invedit').forEach(b => b.addEventListener('click', () => { const e = G.inv.find(x => x.id === b.dataset.id); if (e) invEdit(e); }));
+    el.querySelectorAll('.invdel').forEach(b => b.addEventListener('click', () => { const i = G.inv.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const e = G.inv[i]; G.inv.splice(i, 1); if (G.wear[e.slot] === e.id) { const o = G.inv.find(x => x.slot === e.slot); if (o) G.wear[e.slot] = o.id; else delete G.wear[e.slot]; invSync(e.slot); } persist(); recompute(); toast('Removed ' + (e.name || e.slot)); }));
+  }
+  const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
+  function invEdit(e, only) {
+    UP.items = ['regular', 'bonus'].filter(k => e.pots[k] && (!only || only === k)).map(k => upEntry(e, k)); UP.stats = {}; UP.edit = 'item';
+    upReview(); upState(); $('upReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // presets: for each slot, the one of your items that is worth most for the mode shown
+  function preItems(p) {
+    invMigrate(); if (!G.inv.length) return '';
+    const st = (p.stats || []).slice(0, 3).join(' ').toLowerCase(), val = /boss/.test(st) ? V.vBs : /normal monster|target|exp/.test(st) ? V.vBt : V.vMix;
+    const rows = [];
+    for (const sl of SLOT_NAMES) { const own = G.inv.filter(x => x.slot === sl); if (!own.length) continue; const best = own.slice().sort((a, b) => itemWorth(b, val) - itemWorth(a, val))[0]; rows.push({ sl, best, n: own.length, swap: best.id !== G.wear[sl] }); }
+    const swaps = rows.filter(r => r.swap);
+    return '<div class="lab">Your items for this</div><div class="txt">' + (swaps.length ? 'Swap in: ' + swaps.map(r => '<b>' + esc(r.best.name || r.sl) + '</b> (' + esc(r.sl) + ')').join(', ') + '. Keep the rest on.' : rows.some(r => r.n > 1) ? 'What you wear now is already your best for this.' : 'You have one item per slot uploaded, so wear those. Upload your spare items too and this picks the best set for every mode.') + '</div>';
+  }
+
+  // ================= Your upgrade plan: one list for the whole game, from the screenshots (or the quick questions) =================
+  // Rows come from two places: what was uploaded (critical rate, each item's potential) and the answers to the few things a
+  // screenshot can't show (star force, scrolls, Hero Power, Hero's Journey, boss tickets). Every row has a Done button that
+  // moves the saved numbers on, so the next step shows up without a new upload.
   let svRes = null;
+  const UPQ = ['sf', 'sc', 'ab', 'jn', 'boss'];   // asked next to an upload: the screenshots don't show these
+  const planHasUpload = () => !!(G.upAt || Object.keys(G.stats || {}).length >= 4 || Object.keys((G.myCube || {}).items || {}).length);
+  function toolOpen(id) {
+    const card = $(id); if (!card || !card.classList.contains('tool')) return card;
+    G.tool = id; persist(); toolPaint(); return card;
+  }
+  function planGo(id) { const card = toolOpen(id) || $(id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function planCompute() {
+    const st = G.stats || {}, items = Object.values(G.myCube.items || {}), rows = [];
+    const hide = G.planHide || {};
+    if (st.critRate != null && st.critRate < 100) rows.push({ id: 'crit', gain: 1e9, title: 'Get your critical rate to 100%', how: 'You are at ' + stFmt({ f: 'pct' }, st.critRate) + '. Every point up to 100% makes more of your hits crit, and from 100% the Ring of Cycles and the Book of Ancient turn crit rate into even more damage. Take Critical Rate lines on your potentials and Hero Power until you are there.', uses: 'potential and Hero Power lines', go: () => 'hpCard' });
+    const reg = [], bon = [];
+    for (const it of items) { try { const r = cmScore(it); (it.kind === 'bonus' ? bon : reg).push(r); } catch (e) {} }
+    const pick = list => list.filter(r => !r.keep).sort((a, b) => b.s.total - a.s.total);
+    const R = pick(reg), B = pick(bon);
+    const stopAt = r => { const w = ((r.s.weakest && r.s.weakest[0]) || []).filter(id => id !== '*'); return w.length ? ' Stop when you see at least <b>' + esc(w.map(fmtLine).join(' + ')) + '</b>' + (r.s.must.length ? ' and keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”)' : '') + '.' : ''; };
+    const lineTxt = it => it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ');
+    const itemGain = list => 1.5 * list.slice(0, 3).reduce((t, r) => t + r.s.total, 0);
+    if (R[0]) rows.push({ id: 'icube', item: R[0].it, gain: itemGain(R), title: 'Cube your ' + R[0].it.slot, how: 'Of your items, a cube here is the most likely to pay off for both hunting and bosses' + (R[0].forUp ? ', mostly because it is close to its rank-up' : '') + '. Its lines now: ' + lineTxt(R[0].it) + '.' + stopAt(R[0]) + (R[1] ? ' Next: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes, mesos', go: () => { cmOpen(cmKey(R[0].it.slot, 'regular')); return 'cubeCard'; } });
+    if (B[0]) rows.push({ id: 'ibonus', item: B[0].it, gain: itemGain(B) * 0.8, title: 'Bonus cube your ' + B[0].it.slot, how: 'Bonus cubes are scarce, so spend them on the one item where they count most. Its bonus lines now: ' + lineTxt(B[0].it) + '.' + stopAt(B[0]) + (B[1] ? ' Next: ' + esc(B.slice(1, 3).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'bonus cubes', go: () => { cmOpen(cmKey(B[0].it.slot, 'bonus')); return 'cubeCard'; } });
+    const sv = svCompute({ items: items.length > 0 });
+    const all = rows.concat(sv.rows).filter(x => !hide[x.id + '|' + x.title]).sort((x, y) => y.gain - x.gain);
+    return { rows: all, later: sv.later, free: sv.free, items, R, B };
+  }
+  // Done: move the saved answers or numbers on, and keep a short list so a mistake can be undone
+  function planDone(x) {
+    const a = G.sv.a, undo = [];
+    if (x.id === 'crit') { undo.push(['stats.critRate', G.stats.critRate]); G.stats.critRate = 100; G.ov.critRate = 100; }
+    else if (x.id === 'icube' || x.id === 'ibonus') { invMigrate(); const e = G.inv.find(y => y.id === G.wear[x.item.slot]); if (e) { invEdit(e, x.item.kind); toast('Set the lines your ' + x.item.slot + ' has now, then press Use these numbers.'); } return; }
+    else if (x.set) for (const [k, v] of x.set) { undo.push(['sv.' + k, a[k]]); a[k] = v; }
+    else { G.planHide = G.planHide || {}; G.planHide[x.id + '|' + x.title] = 1; undo.push(['hide', x.id + '|' + x.title]); }
+    G.planLog = [{ t: x.title, at: Date.now(), undo }].concat(G.planLog || []).slice(0, 5);
+    persist(); recompute(); statPaint(); toast('Done: ' + x.title.split(':')[0] + '. Here is your next step.');
+  }
+  function planUndo(i) {
+    const e = (G.planLog || [])[i]; if (!e) return;
+    for (const [k, v] of e.undo) {
+      if (k === 'hide') { delete (G.planHide || {})[v]; continue; }
+      const [o, f] = k.split('.'), tgt = o === 'stats' ? G.stats : G.sv.a;
+      if (v == null) delete tgt[f]; else tgt[f] = v;
+      if (k === 'stats.critRate') { if (v == null) delete G.ov.critRate; else G.ov.critRate = Math.round(v * 10) / 10; }
+    }
+    G.planLog.splice(i, 1); persist(); recompute(); statPaint();
+  }
   function svPaint() {
-    const el = $('svBody'), sv = G.sv;
-    if (sv.done) {
-      const R = svRes = svCompute(), top = R.rows[0], rest = R.rows.slice(1);
-      const row = (x, i) => '<li><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><button class="svgo" data-i="' + i + '">Show me</button></li>';
-      el.innerHTML = (top ? '<div class="answer"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div style="margin-top:10px"><button class="primary svgo" data-i="0">Show me how</button></div></div>' : '<div class="answer"><div class="k">your answers</div><div class="what">Nothing big is left — keep up the weekly things</div></div>') +
-        (rest.length ? '<p class="note" style="margin-top:14px">Then, in this order:</p><ol class="svlist" start="2">' + rest.map((x, i) => row(x, i + 1)).join('') + '</ol>' : '') +
-        (R.later.length ? '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>' : '') +
-        '<p class="note" style="margin-top:12px"><b>Free, every week:</b> ' + R.free.map(esc).join(' ') + '</p>' +
-        '<div class="row" style="margin-top:12px;align-items:center;gap:10px 12px"><button id="svAgain">Change my answers</button><span class="note">A rough order from your answers, for ' + esc(G.who && G.who !== 'other' ? G.who : 'a ' + MM.CLASS_LABEL(G.job) + ' like the one above') + '. Different things cost different currencies — spend each one on the highest row that uses it.</span></div>';
-      el.querySelectorAll('.svgo').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (!x) return; const id = x.go(); const card = $(id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-      $('svAgain').addEventListener('click', () => { sv.done = false; sv.step = 0; persist(); svPaint(); });
+    const el = $('svBody'), sv = G.sv, up = planHasUpload();
+    if (!up) {
+      el.innerHTML = '<div class="planempty"><div class="pe1">Your plan shows up here once your screenshots are in.</div><p class="note">It starts with the one upgrade that makes you strongest, then the next, for every part of the game: cubes, bonus cubes, star force, scrolls, Hero Power, Hero\'s Journey, companions and boss tickets.</p><div class="row" style="margin-top:12px;gap:10px"><button class="primary" id="svUp">Upload screenshots</button><button id="svType">Type my numbers instead</button></div></div>';
+      $('svUp').addEventListener('click', () => { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); });
+      $('svType').addEventListener('click', upEditAll);
       return;
     }
-    if (sv.step < 0) { el.innerHTML = '<p class="note" style="margin-top:4px">' + SVQ.length + ' quick questions, one tap each. Then you get one list: what to upgrade first, and what to leave.</p><div style="margin-top:10px"><button class="primary" id="svStart">Start</button></div>'; $('svStart').addEventListener('click', () => { sv.step = 0; persist(); svPaint(); }); return; }
-    const ok = i => !SVQ[i].when || SVQ[i].when(sv.a), nextQ = i => { do i++; while (i < SVQ.length && !ok(i)); return i; }, prevQ = i => { do i--; while (i > 0 && !ok(i)); return i; };
-    const q = SVQ[sv.step], cur = sv.a[q.id];
-    el.innerHTML = '<div class="svprog"><span style="width:' + Math.round(100 * sv.step / SVQ.length) + '%"></span></div><div class="k svk">question ' + (sv.step + 1) + ' of ' + SVQ.length + '</div><div class="svq">' + esc(q.q) + '</div>' + (q.hint ? '<p class="note">' + esc(q.hint) + '</p>' : '') +
-      '<div class="svopts">' + q.opts.map(o => '<button class="svopt' + (cur === o[0] ? ' on' : '') + '" data-v="' + o[0] + '">' + esc(o[1]) + '</button>').join('') + '</div>' +
-      (sv.step > 0 ? '<div style="margin-top:12px"><button id="svBack">← Back</button></div>' : '');
-    el.querySelectorAll('.svopt').forEach(b => b.addEventListener('click', () => { sv.a[q.id] = b.dataset.v; if (nextQ(sv.step) < SVQ.length) { sv.step = nextQ(sv.step); persist(); svPaint(); } else { sv.done = true; svCrit(); persist(); renderAdjust(); whoNote(); recompute(); $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
-    if ($('svBack')) $('svBack').addEventListener('click', () => { sv.step = prevQ(sv.step); persist(); svPaint(); });
+    const R = svRes = planCompute(), top = R.rows[0], rest = R.rows.slice(1);
+    const ask = SVQ.filter(q => (up ? UPQ.includes(q.id) || (!R.items.length && ['rank', 'dead', 'brank', 'bdead'].includes(q.id)) : false) && (!q.when || q.when(sv.a)) && (sv.a[q.id] == null || sv.a[q.id] === ''));
+    const row = (x, i) => '<li class="prow"><div class="pnum">' + (i + 1) + '</div><div class="pmain"><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><div class="pbtn"><button class="pdone" data-i="' + i + '">Done ✓</button><button class="link svgo" data-i="' + i + '">Show me how</button></div></div></li>';
+    let h = '';
+    if (top) h += '<div class="answer plantop"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div class="pbtn" style="margin-top:12px"><button class="primary pdone" data-i="0">Done ✓</button><button class="svgo ghost" data-i="0">Show me how</button></div></div>';
+    else h += '<div class="answer plantop"><div class="k">your plan</div><div class="what">Nothing big left to do</div><div class="how">' + (R.items.length ? 'Your potentials are close to the best they can be. Keep your cubes for new items.' : 'Upload your items\' Potential Options too, and the plan says which item to cube first.') + '</div></div>';
+    if (rest.length) h += '<h3 class="planh">Then, in this order</h3><ol class="plist">' + rest.map((x, i) => row(x, i + 1)).join('') + '</ol>';
+    if (ask.length) h += '<div class="planask"><h3 class="planh" style="margin-top:0">Add the rest of the game to your plan</h3><p class="note">' + (ask.length === 1 ? 'One thing' : ask.length + ' things') + ' a screenshot can\'t show. One tap each.</p>' + ask.map(q => '<div class="paq"><div class="paqq">' + esc(q.q) + '</div><div class="svopts">' + q.opts.map(o => '<button class="svopt sm" data-q="' + q.id + '" data-v="' + o[0] + '">' + esc(o[1]) + '</button>').join('') + '</div></div>').join('') + '</div>';
+    const log = G.planLog || [];
+    if (log.length) h += '<details class="fold"><summary>Done lately (' + log.length + ')</summary><ul class="guide">' + log.map((e, i) => '<li>' + esc(e.t) + ' <button class="link pundo" data-i="' + i + '">undo</button></li>').join('') + '</ul></details>';
+    if (R.later.length) h += '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>';
+    const worth = Object.keys(G.stats || {}).length >= 4 ? upStatWorth() : [];
+    if (worth.length) { const tp = worth.slice(0, 6), mx = tp[0].g;
+      h += '<details class="fold" open><summary>The lines worth most to you now</summary><p class="note" style="margin-top:6px">One legendary potential line of each, worked out from your own stats. Keep these when you cube, reroll Hero Power or Hero\'s Journey.</p><div class="upbest">' + tp.map(r => '<span>' + esc(upBase(r.stat)) + ' ' + r.value + (upUnit(r.stat) === 'pct' ? '%' : '') + '</span><span class="bar" style="width:' + Math.max(4, Math.round(100 * r.g / mx)) + '%"></span><span class="note">+' + (Math.round(r.g * 10) / 10) + '% damage</span>').join('') + '</div>' + (worth.length > 8 ? '<p class="note" style="margin-top:6px">Worth least now: ' + esc(worth.slice(-3).reverse().map(r => upBase(r.stat)).join(', ')) + '.</p>' : '') + '</details>'; }
+    const missing = SLOT_NAMES.filter(sl => !G.myCube.items[cmKey(sl, 'regular')]);
+    if (R.items.length && missing.length) h += '<p class="note" style="margin-top:10px">Items not uploaded yet: ' + esc(missing.join(', ')) + '. Add them in Step 1 and the plan compares them too.</p>';
+    h += '<p class="note" style="margin-top:12px"><b>Free, every week:</b> ' + R.free.map(esc).join(' ') + '</p>';
+    el.innerHTML = h;
+    el.querySelectorAll('.svgo').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planGo(x.go()); }));
+    el.querySelectorAll('.pdone').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planDone(x); }));
+    el.querySelectorAll('.pundo').forEach(b => b.addEventListener('click', () => planUndo(+b.dataset.i)));
+    el.querySelectorAll('.planask .svopt').forEach(b => b.addEventListener('click', () => { sv.a[b.dataset.q] = b.dataset.v; persist(); svPaint(); }));
+  }
+  // the detail cards: one shown at a time, picked from a row of tiles
+  const TOOLS = [['cubeCard', 'Cubing', 'which item, when to stop'], ['sfCard', 'Star force', 'how far, and the risk'], ['scCard', 'Scrolls', 'what goes in each slot'], ['hpCard', 'Hero Power', 'what to lock and reroll'], ['jnCard', 'Hero\'s Journey', 'reroll or leave it'], ['coCard', 'Companions', 'which seven to take'], ['artCard', 'Artifacts', 'which to wear'], ['bsCard', 'Boss tickets', 'which boss, which piece'], ['itCard', 'New items', 'keep or dismantle'], ['cmpCard', 'Compare', 'is this better than that?']];
+  function toolPaint() {
+    const cur = TOOLS.some(t => t[0] === G.tool) ? G.tool : 'cubeCard';
+    TOOLS.forEach(t => { const c = $(t[0]); if (c) c.hidden = t[0] !== cur; });
+    $('toolNav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
+  }
+  function toolInit() {
+    TOOLS.forEach(t => { const c = $(t[0]); if (c) c.classList.add('tool'); });
+    $('toolNav').innerHTML = TOOLS.map(t => '<button type="button" class="tooltile" data-t="' + t[0] + '"><b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span></button>').join('');
+    $('toolNav').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { G.tool = b.dataset.t; persist(); toolPaint(); }));
+    toolPaint();
+  }
+  // the page header: the member's full picture, name and combat power, and how far the plan has got
+  function heroPaint() {
+    const m = ROSTER.find(x => x.name === G.who), cp = stCP(), up = planHasUpload();
+    $('heroStage').innerHTML = '<div class="stsky hsky">' + ST_ISLAND + '<div class="who' + (m && (HALL_FULL.has(m.name) || HALL_AV[m.name]) ? ' full' : '') + '">' + hallFull(m ? m.name : 'guest', m ? m.job : G.job) + '</div></div>';
+    const R = svRes && svRes.rows && svRes.rows[0];
+    const when = G.upAt ? new Date(G.upAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+    $('heroInfo').innerHTML = '<div class="hname">' + esc(m ? m.name : 'Your character') + '</div><div class="hjob">' + esc(m ? m.jobName + ' · Lv.' + m.level : MM.CLASS_LABEL(G.job)) + '</div>' +
+      '<div class="stcp hcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' +
+      '<div class="hstat ' + (up ? 'ok' : 'todo') + '">' + (up ? '<b>Screenshots in' + (when ? ' (' + esc(when) + ')' : '') + '.</b> ' + (R ? 'Next up: ' + esc(R.title) + '.' : 'Your plan is below.') : '<b>Start here:</b> upload your screenshots below and get your plan.') + '</div>' +
+      '<div class="row hbtns"><button class="primary" id="heroGo">' + (up ? 'See my plan' : 'Upload screenshots') + '</button></div>';
+    $('heroGo').addEventListener('click', () => { if (up) $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); else { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); } });
+  }
+  // Step 1 once the screenshots are in: a short line instead of the instructions
+  function upState() {
+    const up = planHasUpload(), busy = UP.total > 0 || UP.items.length || Object.keys(UP.stats).length;
+    const nS = Object.keys(G.stats || {}).length, nI = Object.keys((G.myCube || {}).items || {}).length;
+    $('upFresh').hidden = up; $('upSaved').hidden = !up;
+    $('upCard').classList.toggle('done', up && !busy);
+    $('upDrop').hidden = up && !busy && !G.upMore;
+    $('upAlt').hidden = up;
+    $('adjust').hidden = Object.keys(G.stats || {}).length >= 4;
+    if (up) {
+      const when = G.upAt ? ' on ' + new Date(G.upAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
+      $('upSaved').innerHTML = '<span class="tick">✓</span><div><b>Your numbers are in' + esc(when) + '.</b><div class="note">' + nS + ' stats and ' + nI + ' item potential' + (nI === 1 ? '' : 's') + ' saved on this device. Everything below works from them; no need to upload again after an upgrade, just press Done in the plan.</div><div class="row" style="margin-top:8px;gap:8px"><button id="upAdd">Add screenshots</button><button id="upEdit">Check or change my numbers</button></div></div>';
+      $('upAdd').addEventListener('click', () => $('upFile').click());
+      $('upEdit').addEventListener('click', upEditAll);
+    }
+  }
+  // the check list, filled with what is saved: for fixing a number, or typing them in without screenshots
+  function upEditAll() {
+    const vals = stVals(), mk = upMainKey(), S2 = G.stats || {};
+    UP.stats = {};
+    for (const d of UP_STATDEFS()) { const k = d.k === mk ? 'main' : d.k, v = S2[k] != null ? S2[k] : (vals[k] && vals[k].v != null ? vals[k].v : null); if (v != null) UP.stats[d.k] = { v, conf: 1, img: null }; }
+    if (S2.cp == null && stCP() != null) UP.stats.cp = { v: stCP(), conf: 1, img: null };
+    invMigrate(); UP.items = []; for (const sl of SLOT_NAMES) { const e = G.inv.find(x => x.id === G.wear[sl]); if (e) for (const k of ['regular', 'bonus']) if (e.pots[k]) UP.items.push(upEntry(e, k)); }
+    UP.edit = 'all'; upReview(); upState();
+    $('upReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function recompute() {
     setup();
-    svPaint(); cubeGeneral(); ckRun(); cmCache = {}; cmPaint(); upPlanPaint(); sfPaint(); scPaint(); itPaint(); bsPaint(); jnPaint(); hpPaint(); artPaint(); coPaint(); cmpRender();
+    svPaint(); cubeGeneral(); ckRun(); cmCache = {}; cmPaint(); upState(); invPaint(); prePaint(); sfPaint(); scPaint(); itPaint(); bsPaint(); jnPaint(); hpPaint(); artPaint(); coPaint(); cmpRender();
     $('foot').innerHTML = 'Valued for breakthrough (chapter ' + S.T.chapter + ' with 15 monsters up) and the chapter ' + S.T.chapter + ' boss with the ' + esc(S.modelName) + (V.vMix.generic ? ' — skill-level, cooldown and buff lines are estimates for this job' : '') + '. Odds and rates are the game\'s own tables. Your picks stay in this browser only. Built by Verliefd · ' + esc(DATA.guild.asOf.split('-').reverse().join('/')) + ' roster from MapleIdle.gg.';
+    heroPaint();
   }
 
   // member pictures supplied by Sebastian (3rd December 2026), keyed by character name
@@ -4390,6 +4664,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       + '<div class="lab">Stats that count, most important first</div><div class="pchips">' + p.stats.map((x, i) => '<span class="pchip' + (i === 0 ? ' first' : '') + '">' + esc(x) + '</span>').join('') + '</div>'
       + '<div class="lab">Items</div><div class="txt">' + esc(p.items) + '</div>'
       + '<div class="lab">Artifacts, if you own them</div><div class="pchips">' + p.arts.map((x, i) => '<span class="pchip' + (i === 0 ? ' first' : '') + '">' + esc(x) + '</span>').join('') + '</div>'
+      + preItems(p)
       + compFor(c, s, p)
       + '<div class="lab">Hero power</div><div class="txt">' + esc(p.hero) + '</div>'
       + (p.sure && p.note ? '<div class="pnote">' + esc(p.note) + '</div>' : '');
@@ -4404,6 +4679,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     recPaint();
     prePaint();
     statPaint();
+    heroPaint();
   }
   function hallShow(v) { G.view = v; persist(); document.body.dataset.view = v; try { const m = ROSTER.find(x => x.name === G.who), want = v === 'me' && m ? '#' + m.name.toLowerCase() : ''; if ((location.hash || '') !== want) history.replaceState(null, '', want || location.pathname + location.search); } catch (e) {} if (v === 'hall') hallPaint(); else hallHead(); window.scrollTo(0, 0); }
   function hallEnter(name) {
@@ -4415,9 +4691,9 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       if (G.who) { const s = {}; Object.keys(G).filter(keep).forEach(k => { s[k] = G[k]; }); G.mem[G.who] = JSON.parse(JSON.stringify(s)); }
       const back = G.mem[name];
       if (back) { Object.keys(back).forEach(k => { G[k] = back[k]; }); G.who = name; G.view = 'me'; persist(); try { history.replaceState(null, '', '#' + name.toLowerCase()); } catch (e) {} location.reload(); return; }
-      G.sv = { a: {}, step: 0, done: false }; $('who').value = name; $('who').dispatchEvent(new Event('input'));
+      G.sv = { a: {}, step: -1, done: false }; $('who').value = name; $('who').dispatchEvent(new Event('input'));
     }
-    else if (!G.sv.done && G.sv.step < 0) { G.sv.step = 0; persist(); svPaint(); }
+
     hallShow('me');
   }
   function hallInit() { if (!ROSTER.some(x => x.name === G.who)) { G.who = ''; G.view = 'hall'; } if (hallHash()) { G.view = 'me'; document.body.dataset.view = 'me'; hallHead(); return; } if (G.view !== 'me' || !G.who) G.view = 'hall'; document.body.dataset.view = G.view; if (G.view === 'hall') hallPaint(); else hallHead(); }
@@ -4541,26 +4817,10 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       + '<div class="stbody"><div class="stcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' + ST_TOP.map(d => row(d)).join('') + '</div>';
     $('stSide').innerHTML = '<h3>Which stats are good</h3>' + stDetail(sel, vals)
       + '<div class="stlegend">' + ['best', 'great', 'good', 'some', 'skip'].map(r => '<span class="rt ' + r + '">' + ST_RATE[r] + '</span><span>' + { best: 'top of the list: take it whenever you can', great: 'strong in the presets shown', good: 'useful, but not worth chasing over the ones above', some: 'only for the content named', skip: 'adds no damage; never spend on it' }[r] + '</span>').join('') + '</div>'
-      + '<p class="note" style="margin-top:10px">' + (guessed ? 'Numbers with ~ are our guess from your combat power. Type yours in under “My own numbers” to make this exact. ' : '') + 'The game only updates your highest CP when you put on your best gear set.</p>';
+      + '<p class="note" style="margin-top:10px">' + (guessed ? 'Numbers with ~ are our guess from your combat power. Upload your stat screenshots in Step 1 to make them exact. ' : '') + 'The game only updates your highest CP when you put on your best gear set.</p>';
     $('stMoreList').innerHTML = ST_MORE.map(d => row(d, true)).join('');
-    if (!$('stIn').dataset.done) stForm();
     card.querySelectorAll('.strow').forEach(r => { const go = e => { if (e.target.closest('.ptag')) return; G.stSel = r.dataset.k; persist(); statPaint(); if (!r.closest('.stmore') && window.innerWidth < 760) $('stSide').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
     card.querySelectorAll('.ptag').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = ST_PRE[b.dataset.p]; if (!t[1]) return; G.pre = G.pre || { c: 'chapter', s: {} }; G.pre.c = t[1]; if (t[2]) G.pre.s[t[1]] = t[2]; persist(); prePaint(); $('preCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  }
-  // "My own numbers": the stat screen, typed in as the game shows it (815M 323K, 208.1%). The ones the advice uses are passed on to it.
-  function stForm() {
-    const box = $('stIn'); box.dataset.done = '1';
-    const all = [{ k: 'cp', n: 'CP', f: 'big' }].concat(ST_TOP, ST_MORE.filter(d => d.r !== 'info'));
-    box.innerHTML = all.map(d => '<label class="f"><span class="l">' + esc(d.k === 'main' ? stName(d) : d.n) + '</span><input class="stv" data-k="' + d.k + '" inputmode="decimal" placeholder="' + (d.f === 'big' ? 'e.g. 815M 323K' : d.f === 'pct' ? 'e.g. 208.1%' : 'e.g. 68,682') + '" value="' + (G.stats && G.stats[d.k] != null ? esc(stFmt(d, G.stats[d.k])) : '') + '"></label>').join('');
-    box.querySelectorAll('input.stv').forEach(inp => inp.addEventListener('change', () => {
-      const k = inp.dataset.k, v = stParse(inp.value); G.stats = G.stats || {};
-      if (v == null) delete G.stats[k]; else G.stats[k] = v;
-      const ov = G.ov = G.ov || {}, S2 = G.stats, pass = { critRate: 'critRate', critDamage: 'critDamage', attackSpeed: 'attackSpeed', damage: 'damage', finalDamage: 'finalDamage', targets: null };
-      for (const [a, b] of Object.entries(pass)) if (b && S2[a] != null) ov[b] = Math.round(S2[a] * 10) / 10;
-      if (S2.minMult != null && S2.maxMult != null) ov.mm = (Math.round(S2.minMult * 10) / 10) + '/' + (Math.round(S2.maxMult * 10) / 10);
-      persist(); renderAdjust(); whoNote(); recompute(); statPaint();
-    }));
-    $('stClear').addEventListener('click', () => { delete G.stats; ['critRate', 'critDamage', 'attackSpeed', 'damage', 'finalDamage', 'mm'].forEach(k => delete (G.ov || {})[k]); persist(); $('stIn').dataset.done = ''; renderAdjust(); whoNote(); recompute(); statPaint(); });
   }
   // ================= Upload your screenshots: the numbers from the game, read on this device, then one upgrade plan =================
   // ocr/read.js does the reading (Tesseract.js, files in /ocr); this part loads it when first needed, shows what was read for a
@@ -4621,13 +4881,13 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   async function upFiles(files) {
     files = [...files].filter(f => /^image\//.test(f.type)); if (!files.length) return;
     UP.total += files.length; upStatus();
-    let w; try { w = await upLoad(); } catch (e) { $('upStat').hidden = false; $('upStat').innerHTML = 'The screenshot reader could not load (' + esc(e.message) + '). Check your connection and try again, or type your numbers under “My own numbers” below.'; UP.total = UP.done = 0; return; }
+    let w; try { w = await upLoad(); } catch (e) { $('upStat').hidden = false; $('upStat').innerHTML = 'The screenshot reader could not load (' + esc(e.message) + '). Check your connection and try again, or press <b>Type my numbers instead</b>.'; UP.total = UP.done = 0; return; }
     for (const f of files) {
       try {
         const c = await upCanvas(f);
         const rec = async (img, rect) => (await w.recognize(img, rect ? { rectangle: rect } : {})).data;
         const r = await MMOCR.read(c, c.width, c.height, rec); UP.log.push(f.name + ': ' + r.kind);
-        if (r.kind === 'item') upAddItem(r);
+        if (r.kind === 'item') { const n0 = UP.items.length; upAddItem(r); let saved = 0; for (const u of UP.items.slice(n0)) if (invPut(u)) saved++; if (saved) { G.upAt = G.upAt || Date.now(); persist(); clearTimeout(UP.rt); UP.rt = setTimeout(() => { recompute(); }, 400); } }
         else if (r.kind === 'stats') for (const [k, v] of Object.entries(r.stats)) { const old = UP.stats[k]; if (!old || v.conf > old.conf) UP.stats[k] = Object.assign({}, v, { img: v.conf < UP_SURE ? upCrop(c, v.bbox) : null }); }
         else UP.unknown = (UP.unknown || 0) + 1;
       } catch (e) { UP.unknown = (UP.unknown || 0) + 1; UP.log.push(f.name + ': ' + e.message); }
@@ -4687,12 +4947,12 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     for (const k of ['critRate', 'critDamage', 'attackSpeed', 'damage', 'finalDamage']) if (S2[k] != null) ov[k] = Math.round(S2[k] * 10) / 10;
     if (S2.minMult != null && S2.maxMult != null) ov.mm = (Math.round(S2.minMult * 10) / 10) + '/' + (Math.round(S2.maxMult * 10) / 10);
     let n = 0;
-    for (const it of UP.items) { const lines = it.lines.filter(l => l.stat && l.value != null && isFinite(l.value)).map(l => ({ stat: l.stat, value: l.value })); if (!lines.length) continue; G.myCube.items[cmKey(it.slot, it.kind)] = { slot: it.slot, kind: it.kind, rank: it.rank, pity: it.rank === 'mystic' ? 0 : +it.pity || 0, lines }; delete cmCache[cmKey(it.slot, it.kind)]; n++; }
+    for (const it of UP.items) if (invPut(it)) n++;
     G.upAt = Date.now(); persist();
     UP.stats = {}; UP.items = []; UP.total = UP.done = UP.unknown = 0; $('upStat').hidden = true; $('upReview').innerHTML = '';
-    $('stIn').dataset.done = ''; cmCache = {}; renderAdjust(); whoNote(); recompute(); statPaint();
+    UP.edit = null; cmCache = {}; renderAdjust(); whoNote(); recompute(); statPaint();
     toast('Saved' + (n ? ': ' + n + ' item potential' + (n === 1 ? '' : 's') : ''));
-    $('upPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ----- the plan: one thing first, then the rest, all from what was uploaded -----
@@ -4702,44 +4962,6 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     for (const slot of SLOT_NAMES) { const P = poolsFor(slot, 'legendary'); for (const e of P.line1) { if (!e.key || seen[e.stat]) continue; seen[e.stat] = 1; const g = V.vMix(e.key, e.value); if (g > 0.01) rows.push({ stat: e.stat, value: e.value, g, slots: SLOT_NAMES.filter(sl => poolsFor(sl, 'legendary').line1.some(x => x.stat === e.stat)) }); } }
     return rows.sort((a, b) => b.g - a.g);
   }
-  let upTimer = null;
-  function upPlanPaint() { clearTimeout(upTimer); upTimer = setTimeout(upPlanRun, 60); }
-  function upPlanRun() {
-    const el = $('upPlan'); if (!el) return;
-    const st = G.stats || {}, items = Object.values(G.myCube.items || {});
-    const haveStats = Object.keys(st).length >= 4;
-    if (!haveStats && !items.length) { el.innerHTML = ''; return; }
-    const steps = [];
-    const cr = st.critRate;
-    if (cr != null && cr < 100) {
-      steps.push({ title: 'Get your critical rate to 100%', how: 'You are at ' + stFmt({ f: 'pct' }, cr) + '. Every point up to 100% makes more of your hits crit, and from 100% the Ring of Cycles and the Book of Ancient turn crit rate into even more damage. Take Critical Rate lines on your potentials and Hero Power until you are there.', go: 'statCard' });
-    }
-    // cubing: every potential you uploaded, ranked by what a cube is likely to give
-    const reg = [], bon = [];
-    for (const it of items) { try { const r = cmScore(it); (it.kind === 'bonus' ? bon : reg).push(r); } catch (e) {} }
-    const pick = rows => rows.filter(r => !r.keep).sort((a, b) => b.s.total - a.s.total);
-    const R = pick(reg), B = pick(bon);
-    const stopAt = r => { const w = ((r.s.weakest && r.s.weakest[0]) || []).filter(id => id !== '*'); return w.length ? ' Stop when you see at least: <b>' + esc(w.map(fmtLine).join(' + ')) + '</b>' + (r.s.must.length ? ' and keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”)' : '') + '.' : ''; };
-    const lineTxt = it => it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ');
-    if (R[0]) steps.push({ title: 'Cube your ' + R[0].it.slot, how: 'Of your items, a cube here is the most likely to pay off for both hunting and bosses' + (R[0].forUp ? ', mostly because it is close to its rank-up' : '') + '. Its lines now: ' + lineTxt(R[0].it) + '.' + stopAt(R[0]) + (R[1] ? ' After that: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes', go: 'cubeCard' });
-    if (B[0]) steps.push({ title: 'Bonus cube your ' + B[0].it.slot, how: 'Bonus cubes are the scarcest thing you have, so this is the one item worth them: its bonus lines now are ' + lineTxt(B[0].it) + '.' + stopAt(B[0]) + (B[1] ? ' After that: ' + esc(B.slice(1, 3).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'bonus cubes', go: 'cubeCard' });
-    const worth = haveStats ? upStatWorth() : [];
-    const first = steps[0], rest = steps.slice(1);
-    const missing = SLOT_NAMES.filter(sl => !G.myCube.items[cmKey(sl, 'regular')]);
-    let h = '<div class="upplan">';
-    if (first) h += '<div class="answer"><div class="k">do this first</div><div class="what">' + esc(first.title) + '</div><div class="how">' + first.how + '</div><div style="margin-top:10px"><button class="primary upgo" data-go="' + first.go + '">Show me</button></div></div>';
-    else if (items.length) h += '<div class="answer"><div class="k">your items</div><div class="what">Your potentials are all close to the best they can be</div><div class="how">Keep your cubes for new items' + (missing.length ? ', or upload the items that are still missing: ' + esc(missing.join(', ')) : '') + '.</div></div>';
-    if (rest.length) h += '<p class="note" style="margin-top:12px">Then:</p><ol start="2">' + rest.map(x => '<li><b>' + esc(x.title) + '</b><div class="note">' + x.how + '</div></li>').join('') + '</ol>';
-    if (worth.length) { const top = worth.slice(0, 6), mx = top[0].g;
-      h += '<h3 style="margin:16px 0 4px;font-size:16px">The lines worth most to you now</h3><p class="note">One legendary potential line of each, worked out from your own stats. Keep these when you cube, reroll Hero Power or Hero\'s Journey.</p><div class="upbest">' + top.map(r => '<span>' + esc(upBase(r.stat)) + ' ' + r.value + (upUnit(r.stat) === 'pct' ? '%' : '') + '</span><span class="bar" style="width:' + Math.max(4, Math.round(100 * r.g / mx)) + '%"></span><span class="note">+' + (Math.round(r.g * 10) / 10) + '% damage</span>').join('') + '</div>';
-      const low = worth.slice(-3).reverse(); if (worth.length > 8) h += '<p class="note" style="margin-top:6px">Worth least now: ' + esc(low.map(r => upBase(r.stat)).join(', ')) + '.</p>'; }
-    if (items.length && missing.length) h += '<p class="note" style="margin-top:10px">Items not uploaded yet: ' + esc(missing.join(', ')) + '. Upload them too and the plan compares them as well.</p>';
-    if (!items.length) h += '<p class="note" style="margin-top:10px">Upload your items\' Potential Options too, and the plan says which item to cube first.</p>';
-    if (!haveStats) h += '<p class="note" style="margin-top:10px">Upload your stat list too, and the plan works from your real numbers instead of a guess from your combat power.</p>';
-    h += '</div>';
-    el.innerHTML = h;
-    el.querySelectorAll('.upgo').forEach(b => b.addEventListener('click', () => { const c = $(b.dataset.go); if (b.dataset.go === 'cubeCard') { $('cubeMine').open = true; cmPaint(); } if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  }
   window.__mmUp = UP;
   function upInit() {
     const drop = $('upDrop'), inp = $('upFile');
@@ -4748,10 +4970,11 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('on'); }));
     ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('on'); }));
     drop.addEventListener('drop', e => upFiles(e.dataTransfer.files));
+    $('upType').addEventListener('click', upEditAll);
     document.addEventListener('paste', e => { const fs = [...(e.clipboardData || {}).items || []].filter(x => x.kind === 'file').map(x => x.getAsFile()).filter(Boolean); if (fs.length && !/input|textarea|select/i.test((e.target || {}).tagName || '')) upFiles(fs); });
   }
   $('whoCard').addEventListener('input', () => setTimeout(statPaint, 0));
-  renderWho(); whoNote(); setup(); upInit(); cubeInit(); sfInit(); scInit(); jnInit(); hpInit(); hpQuickInit(); itInit(); bsInit(); coInit();
+  renderWho(); whoNote(); setup(); toolInit(); upInit(); cubeInit(); sfInit(); scInit(); jnInit(); hpInit(); hpQuickInit(); itInit(); bsInit(); coInit();
   recompute();
   hallInit();
 })();
@@ -4798,7 +5021,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
 // where the member pastes it with a screenshot of the skill or a video of the boss. The site has no storage, so Discord holds the uploads.
 (function () {
   const INVITE = 'https://discord.gg/BfPfB3erwG';
-  const SKIP = { whoCard: 1, statCard: 1, recCard: 1 };   // the "who are you" and "your numbers" cards give no advice
+  const SKIP = { whoCard: 1, upCard: 1, statCard: 1, recCard: 1 };   // the "who are you" and "your numbers" cards give no advice
   function say(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4000); }
   function report(card) {
     const h = card.querySelector('h2'), ans = card.querySelector('.answer, #svBody, .prebody, #coOut');
