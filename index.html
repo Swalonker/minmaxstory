@@ -623,7 +623,17 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .pnum { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #17717e; background: #e2f3f5; border: 2px solid #9fd3da; }
 .prow .svt { font-size: 16px; }
 .prow .note { margin-top: 3px; line-height: 1.5; }
-.planask { margin-top: 16px; padding: 14px; border-radius: 12px; background: #f6effc; border: 1px solid #d9c6ee; }
+.minbest { margin: 10px 0 4px; display: grid; gap: 6px; }
+.minbest > div { padding: 8px 10px; border-radius: 10px; background: #f3f6fb; border: 1px solid #dfe6f1; }
+.mbk { display: inline-block; min-width: 72px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3a6ea5; }
+.mbk.best { color: #b07a10; }
+.answer .minbest > div { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #fff; }
+.answer .mbk { color: #8fc3ff; }
+.answer .mbk.best { color: #f5c542; }
+.answer .minbest .note { color: rgba(255,255,255,.65); }
+.planmiss { margin-top: 16px; padding: 14px; border-radius: 12px; background: #f6effc; border: 1px solid #d9c6ee; }
+.planmiss ul { margin: 6px 0 0 18px; padding: 0; }
+.planmiss li { margin: 4px 0; }
 .paq { margin-top: 10px; }
 .paqq { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
 .svopt.sm { padding: 6px 10px; font-size: 13.5px; }
@@ -650,6 +660,7 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .invt.isroom { border: 2px solid #2a6b80; }
 .invt .sl { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 .invt .nm { font-weight: 800; font-size: 15px; color: #2c3340; }
+.istar { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5200; background: #ffe58a; border: 1px solid #e0b93a; border-radius: 6px; padding: 0 6px; vertical-align: 2px; }
 .qbar { height: 7px; border-radius: 4px; background: #efe5cf; overflow: hidden; }
 .qbar span { display: block; height: 100%; background: linear-gradient(90deg, #e0a13b, #3d9f38); }
 .ip { margin-top: 4px; font-size: 13px; }
@@ -714,10 +725,11 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     <div class="stepk">Step 1</div>
     <h2>Upload your screenshots</h2>
     <div id="upFresh">
-      <p class="note" style="margin-top:6px">Two kinds of screen from the game, once. The page reads the numbers on your own device (nothing is sent anywhere), you check the few it is unsure about, and from then on it works everything out for you.</p>
+      <p class="note" style="margin-top:6px">A few screens from the game, once. The page reads the numbers on your own device (nothing is sent anywhere), you check the few it is unsure about, and from then on it works everything out for you.</p>
       <ol class="upsteps">
         <li><b>Your stats:</b> Character → the stat list. Scroll down and take a screenshot of each part, from CP down to All Skill Levels (three or four screenshots).</li>
-        <li><b>Your items:</b> Equipment → tap an item → Enhance → <b>Potential Options</b>. One screenshot per item shows its potential and its bonus potential. Do as many items as you like.</li>
+        <li><b>Your items:</b> Equipment → tap an item → Enhance → <b>Potential Options</b>. One screenshot per item shows its potential, its bonus potential and its star force (the ★ next to the item picture). Do as many items as you like.</li>
+        <li><b>Your Hero's Journey:</b> Hero's Journey → tap a chapter so its node shows on the right (with Inventory Effect). One screenshot per chapter you have.</li>
       </ol>
     </div>
     <div class="upsaved" id="upSaved" hidden></div>
@@ -3515,6 +3527,11 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   const pityMaxFor = (rank, bonus) => bonus ? (PITY_BONUS[rank] || 0) : (((DATA.cube.upgradeRates || {})[rank] || {}).max || 0);
   const canon = id => id.replace(/^(Min|Max) Damage Multiplier %/, 'Min/Max Damage Multiplier %');
   const poolsFor = (slot, rank) => EQUIP.pools(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, mainName);
+  // the best three lines this slot can roll at this rank, for this character (both hunting and bosses)
+  const bestRoll = (slot, rank) => EQUIP.ceiling(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value);
+  // "minimum" = the weakest roll that already beats the lines you have (stop there), "best" = the top roll at this rank
+  const minBest = (s, slot, rank) => { const w = ((s && s.weakest && s.weakest[0]) || []).filter(id => id !== '*'); let b = []; try { b = bestRoll(slot, rank); } catch (e) {}
+    return (w.length || b.length) ? '<div class="minbest">' + (w.length ? '<div><span class="mbk">Minimum</span> stop at <b>' + esc(w.map(fmtLine).join(' + ')) + '</b> or better</div>' : '') + (b.length ? '<div><span class="mbk best">Best</span> <b>' + esc(b.map(fmtLine).join(' + ')) + '</b> <span class="note">(the top roll at ' + esc(rank) + ')</span></div>' : '') + '</div>' : ''; };
   function cubeGeneral() {
     const slot = $('cSlot').value, rank = $('cRank').value, P = poolsFor(slot, rank);
     const seen = {}; for (const pos of ['line1', 'line2', 'line3']) for (const e of P[pos]) { const id = e.stat + ' ' + e.value; if (seen[id]) continue; seen[id] = { stat: e.stat, value: e.value, key: EQUIP.keyFor(e.stat, mainName), sig: !!e.signature }; }
@@ -3592,6 +3609,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     if ((s.p < 0.003 || s.ev < 0.005) && !upGood) { verdict = 'Keep it'; how = 'These lines are already close to the best this slot can give for both breakthrough and bosses — ' + (s.p < 1e-4 ? 'no roll would be better' : 'only ' + oneIn(s.p) + ' would be better') + (up && up.gain < 0.2 ? ', and a rank-up would reroll them for worse' : '') + '.'; }
     else { verdict = 'Cube it again'; how = (s.p >= 1e-4 ? 'Better lines are within reach — stop when you see one of the rolls below.' : 'The lines themselves are hard to beat; this is for the rank-up.') + (upGood && (s.p < 0.003 || s.ev < 0.005) ? ' Mostly for the rank-up.' : ''); }
     $('ckAns').innerHTML = '<div class="k">' + esc(slot) + (bonus ? ' · bonus potential' : '') + ' · ' + rank + ' · ' + esc(lines.map(l => fmtLine(l.stat + ' ' + l.value)).join(' · ')) + '</div><div class="what">' + esc(verdict) + '</div><div class="how">' + esc(how) + '</div>' + capNote(lines) +
+      minBest(s.p >= 1e-4 ? s : null, slot, rank) +
       (s.p >= 1e-4 ? '<div class="need">' + does(s.p, 'helps', 'help') + ' · ' + needText(s.p) + '</div>' : '') +
       (up ? '<div class="how">' + esc(upText(s, bonus)) + '</div>' : '') +
       '<div class="aim">' + (s.p >= 1e-4 ? keepHtml(s) : whyHtml(lines.map(l => l.stat + ' ' + l.value), s, true)) + (up ? '' : (pl != null ? 'Rank-up for sure in ' + cubesWord(pl) + '.' : '')) + '</div>';
@@ -3681,6 +3699,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     el.innerHTML = '<div class="k">' + k + ' · safe for breakthrough and bosses</div><div class="what">' + esc(best.it.slot) + ' <span class="note" style="font-size:14px">' + (bonus ? 'bonus potential · ' : '') + esc(best.it.rank) + '</span></div>' +
       '<div class="how">' + esc(why_) + '</div>' +
       '<div class="how"><span class="note">Its lines now:</span> ' + best.it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ') + '</div>' +
+      minBest(s.p >= 1e-4 ? s : null, best.it.slot, best.it.rank) +
       (s.p >= 1e-4 ? '<div class="need">' + does(s.p, 'helps', 'help') + ' · ' + needText(s.p) + '</div>' : '') +
       (s.up ? '<div class="how">' + esc(upText(s, bonus)) + '</div>' : '') +
       '<div class="aim">' + (s.p >= 1e-4 ? keepHtml(s).replace('<details class="keep" open>', '<details class="keep">') : '') + (go.length > 1 ? '<div style="margin-top:6px">After that: ' + esc(go.slice(1, 5).map(r => r.it.slot).join(', then ')) + '.</div>' : '') + '</div>';
@@ -3884,14 +3903,14 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       '<div class="aim">Reroll = ' + MM.fmtNum(J.cost.mesosBase + J.cost.mesosPerChapter * (ch - 20)) + ' mesos + 1 ticket, all three lines replaced; with one line locked it costs lock currency instead and keeps that line. Tiers from the top: ' + TIERN.join(' › ') + '.</div>';
     // my node
     const opt = (L) => TIERN.map((n, i) => '<option value="' + (i + 1) + '">' + n + ' · ' + (L.values[i] >= 1000 ? L.values[i].toLocaleString('en-GB') : L.values[i]) + (/Damage|Stat %|EXP/.test(L.stat) && L.stat !== 'Main Stat' ? '%' : '') + '</option>').join('');
-    const cur = G.jn.node || [4, 4, 4];
+    const cur = (G.jnNodes || {})[ch] || G.jn.node || [4, 4, 4];
     $('jT1').innerHTML = opt(L1); $('jT2').innerHTML = opt(JOURNEY.ladder(J, ch, 2)); $('jT3').innerHTML = opt(L3); $('jT3l').textContent = L3.stat + ' line';
     $('jT1').value = cur[0]; $('jT2').value = cur[1]; $('jT3').value = cur[2];
     jnMine();
   }
   function jnMine() {
     const ch = +$('jCh').value; const lines = [1, 2, 3].map(i => ({ tier: +$('jT' + i).value }));
-    G.jn.node = lines.map(l => l.tier); persist();
+    G.jn.node = lines.map(l => l.tier); (G.jnNodes = G.jnNodes || {})[ch] = G.jn.node.slice(); persist();
     const L3k = JOURNEY.ladder(J, ch, 3).key, worthLocking = i => i === 0 || (i === 2 && L3k && L3k !== 'expGain');   // never lock a line that adds no damage
     const plans = JOURNEY.plan(J, ch, lines, V.vMix, 2000).filter(x => !x.lock.length || worthLocking(x.lock[0]));
     const byTicket = plans.filter(x => x.cost.tickets).sort((a, b) => b.ev - a.ev)[0];
@@ -4312,7 +4331,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     else { let g = 0; for (const c of chs) { const L = JOURNEY.ladder(J, c, 3); g += Math.max(0, jv(L, 3) - jv(L, 5)); }
       if (g * 0.5 >= 0.3) out.push({ id: 'jn3', gain: g * 0.5, title: 'Hero\'s Journey: keep Attack locked, reroll for the third line', how: 'On chapters where the third line is a damage stat, reroll with the Attack line locked until the third line is Legendary or better. Skip chapters where the third line adds no damage.', uses: 'lock currency, mesos', go: () => 'jnCard' });
       else later.push('Hero\'s Journey — your Attack lines are at the top. The third lines have little left to give.'); }
-    if (a.boss === 'no') free.push('Use every Boss Raid ticket each week — they do not carry over. The Boss tickets card says which boss.');
+    free.push('Use every Boss Raid ticket each week — they do not carry over. The Boss tickets card says which boss.');
     free.push('Check your seven companions against the Companions card — swapping costs nothing.');
     out.sort((x, y) => y.gain - x.gain);
     const keep = out.filter(x => x.gain >= 0.3); for (const x of out) if (x.gain < 0.3) later.push(x.title.split(':')[0] + ' — little left to gain for now.');
@@ -4338,8 +4357,28 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     let e = G.inv.find(x => x.id === id); if (!e) { e = { id, name: u.name || '', slot: u.slot, pots: {} }; G.inv.push(e); }
     if (e.slot !== u.slot) { if (G.wear[e.slot] === id) { delete G.wear[e.slot]; invSync(e.slot); } e.slot = u.slot; }
     if (u.name) e.name = u.name;
+    if (u.star != null) { e.star = u.star; invStarPlan(); }
     e.pots[u.kind] = { rank: u.rank, pity: u.rank === 'mystic' ? 0 : +u.pity || 0, lines }; e.at = Date.now();
     G.wear[u.slot] = id; invSync(u.slot); return true;
+  }
+  // the star force question in the plan answers itself from the stars on the items you wear (the middle one, as most items sit there)
+  function invStarPlan() {
+    const st = SLOT_NAMES.map(sl => (G.inv.find(x => x.id === G.wear[sl]) || {}).star).filter(v => v != null).sort((a, b) => a - b); if (!st.length) return;
+    const m = st[Math.floor(st.length / 2)];
+    G.sv.a.sf = m < 12 ? '8' : m < 15 ? '13' : m < 17 ? '15' : m < 18 ? '17' : m < 20 ? '18' : '20'; G.sv.a.sfFrom = 'screens';
+  }
+  // a Hero's Journey node read from a screenshot: each number is matched to the nearest tier of that chapter's ladder, saved
+  // straight away, and the plan's journey question answers itself (the middle Attack tier over the nodes read)
+  function jnPut(jn) {
+    if (!CHAPTERS.includes(jn.chapter)) return null;
+    const tiers = jn.lines.map((l, i) => { const L = JOURNEY.ladder(J, jn.chapter, i + 1); let bi = 0, bd = Infinity; L.values.forEach((v, t) => { const d = v > 0 && l.value > 0 ? Math.abs(Math.log(l.value / v)) : Infinity; if (d < bd) { bd = d; bi = t; } }); return bd < 0.2 ? bi + 1 : null; });
+    if (tiers[0] == null) return null;
+    G.jnNodes = G.jnNodes || {}; const old = G.jnNodes[jn.chapter] || [4, 4, 4];
+    G.jnNodes[jn.chapter] = tiers.map((t, i) => t == null ? old[i] : t);
+    G.jn.ch = jn.chapter; G.jn.node = G.jnNodes[jn.chapter].slice();
+    const at = Object.values(G.jnNodes).map(n => n[0]).sort((a, b) => a - b); G.sv.a.jn = String(at[Math.floor(at.length / 2)]); G.sv.a.jnFrom = 'screens';
+    persist(); try { $('jCh').value = jn.chapter; jnPaint(); svPaint(); } catch (e) {}
+    return { ch: jn.chapter, tiers: G.jnNodes[jn.chapter].map(t => TIERN[t - 1]) };
   }
   const lineKey = (slot, rank, stat) => { const P = poolsFor(slot, rank), e = [].concat(P.line1, P.line2, P.line3).find(x => x.stat === stat); return e && e.key; };
   // what a potential's lines are worth (% damage) with a valuer, and what the best roll at its rank would be
@@ -4365,7 +4404,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     h += '<div class="invgrid">' + worn.filter(w => w.e).map(w => {
       const sc = w.sc, pot = (k, lab) => { const p = w.e.pots[k]; if (!p) return '<div class="ip none"><span class="note">' + lab + ': not read</span></div>'; return '<div class="ip"><span class="rk" style="background:' + RANK_COL[p.rank] + '">' + esc(p.rank.charAt(0).toUpperCase() + p.rank.slice(1)) + '</span><span class="note">' + lab + '</span><div class="ln">' + p.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join('<br>') + '</div></div>'; };
       const others = G.inv.filter(x => x.slot === w.sl);
-      return '<div class="invt' + (w === weak ? ' isweak' : '') + (w === room ? ' isroom' : '') + '"><div class="sl">' + esc(w.sl) + (w.n > 1 ? ' <span class="chip">' + w.n + ' owned</span>' : '') + '</div><div class="nm">' + esc(w.e.name || '—') + '</div>' +
+      return '<div class="invt' + (w === weak ? ' isweak' : '') + (w === room ? ' isroom' : '') + '"><div class="sl">' + esc(w.sl) + (w.n > 1 ? ' <span class="chip">' + w.n + ' owned</span>' : '') + '</div><div class="nm">' + esc(w.e.name || '—') + (w.e.star != null ? ' <span class="istar">★' + w.e.star + '</span>' : '') + '</div>' +
         '<div class="qbar"><span style="width:' + Math.max(3, Math.round(sc.q * 100)) + '%"></span></div><div class="note">' + pct(sc.q) + ' of the best roll' + (sc.room > 0.05 ? ' · ' + dmg(sc.room) + ' left' : '') + '</div>' +
         pot('regular', 'Potential') + pot('bonus', 'Bonus') +
         '<div class="ia">' + (others.length > 1 ? '<select class="invwear" data-sl="' + esc(w.sl) + '">' + others.map(x => '<option value="' + esc(x.id) + '"' + (x.id === w.e.id ? ' selected' : '') + '>Wearing: ' + esc(x.name || x.slot) + '</option>').join('') + '</select>' : '') +
@@ -4377,7 +4416,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     el.querySelectorAll('.invedit').forEach(b => b.addEventListener('click', () => { const e = G.inv.find(x => x.id === b.dataset.id); if (e) invEdit(e); }));
     el.querySelectorAll('.invdel').forEach(b => b.addEventListener('click', () => { const i = G.inv.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const e = G.inv[i]; G.inv.splice(i, 1); if (G.wear[e.slot] === e.id) { const o = G.inv.find(x => x.slot === e.slot); if (o) G.wear[e.slot] = o.id; else delete G.wear[e.slot]; invSync(e.slot); } persist(); recompute(); toast('Removed ' + (e.name || e.slot)); }));
   }
-  const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
+  const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, star: e.star, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
   function invEdit(e, only) {
     UP.items = ['regular', 'bonus'].filter(k => e.pots[k] && (!only || only === k)).map(k => upEntry(e, k)); UP.stats = {}; UP.edit = 'item';
     upReview(); upState(); $('upReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4397,7 +4436,6 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // screenshot can't show (star force, scrolls, Hero Power, Hero's Journey, boss tickets). Every row has a Done button that
   // moves the saved numbers on, so the next step shows up without a new upload.
   let svRes = null;
-  const UPQ = ['sf', 'sc', 'ab', 'jn', 'boss'];   // asked next to an upload: the screenshots don't show these
   const planHasUpload = () => !!(G.upAt || Object.keys(G.stats || {}).length >= 4 || Object.keys((G.myCube || {}).items || {}).length);
   function toolOpen(id) {
     const card = $(id); if (!card || !card.classList.contains('tool')) return card;
@@ -4412,7 +4450,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     for (const it of items) { try { const r = cmScore(it); (it.kind === 'bonus' ? bon : reg).push(r); } catch (e) {} }
     const pick = list => list.filter(r => !r.keep).sort((a, b) => b.s.total - a.s.total);
     const R = pick(reg), B = pick(bon);
-    const stopAt = r => { const w = ((r.s.weakest && r.s.weakest[0]) || []).filter(id => id !== '*'); return w.length ? ' Stop when you see at least <b>' + esc(w.map(fmtLine).join(' + ')) + '</b>' + (r.s.must.length ? ' and keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”)' : '') + '.' : ''; };
+    const stopAt = r => (r.s.must.length ? ' Keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”).' : '') + minBest(r.s, r.it.slot, r.it.rank);
     const lineTxt = it => it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ');
     const itemGain = list => 1.5 * list.slice(0, 3).reduce((t, r) => t + r.s.total, 0);
     if (R[0]) rows.push({ id: 'icube', item: R[0].it, gain: itemGain(R), title: 'Cube your ' + R[0].it.slot, how: 'Of your items, a cube here is the most likely to pay off for both hunting and bosses' + (R[0].forUp ? ', mostly because it is close to its rank-up' : '') + '. Its lines now: ' + lineTxt(R[0].it) + '.' + stopAt(R[0]) + (R[1] ? ' Next: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes, mesos', go: () => { cmOpen(cmKey(R[0].it.slot, 'regular')); return 'cubeCard'; } });
@@ -4441,6 +4479,18 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     }
     G.planLog.splice(i, 1); persist(); recompute(); statPaint();
   }
+  // what the plan still can't see, and the screenshot that would fill it in (no questions: the screens answer them)
+  function planMissing(R) {
+    const a = G.sv.a, out = [], st = Object.keys(G.stats || {}).length;
+    if (st < 4) out.push('<b>Your stats</b>: Character → the stat list, from CP down to All Skill Levels.');
+    const noReg = SLOT_NAMES.filter(sl => !G.myCube.items[cmKey(sl, 'regular')]);
+    if (noReg.length) out.push('<b>Items</b> (Equipment → tap an item → Enhance → Potential Options): ' + (noReg.length === SLOT_NAMES.length ? 'none yet. Each one also gives the plan its star force.' : esc(noReg.join(', ')) + '.'));
+    else if (a.sf == null) out.push('<b>Star force</b>: upload any item\'s Potential Options again, with the ★ next to the item picture showing.');
+    if (a.jn == null || a.jn === '') out.push('<b>Hero\'s Journey</b>: Hero\'s Journey → tap a chapter so its node and Inventory Effect show. One screenshot per chapter.');
+    const hand = [[a.ab, 'Hero Power ability', 'Hero Power'], [a.sc, 'scrolls', 'Scrolls']].filter(x => x[0] == null || x[0] === '');
+    if (hand.length) out.push('<b>' + hand.map(x => x[1].charAt(0).toUpperCase() + x[1].slice(1)).join('</b> and <b>') + '</b>: the reader can\'t read ' + (hand.length > 1 ? 'those screens' : 'that screen') + ' yet, so ' + (hand.length > 1 ? 'they are' : 'it is') + ' not in your plan. The ' + hand.map(x => x[2]).join(' and ') + ' card' + (hand.length > 1 ? 's' : '') + ' below still work' + (hand.length > 1 ? '' : 's') + ' by hand.');
+    return out;
+  }
   function svPaint() {
     const el = $('svBody'), sv = G.sv, up = planHasUpload();
     if (!up) {
@@ -4450,27 +4500,24 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       return;
     }
     const R = svRes = planCompute(), top = R.rows[0], rest = R.rows.slice(1);
-    const ask = SVQ.filter(q => (up ? UPQ.includes(q.id) || (!R.items.length && ['rank', 'dead', 'brank', 'bdead'].includes(q.id)) : false) && (!q.when || q.when(sv.a)) && (sv.a[q.id] == null || sv.a[q.id] === ''));
     const row = (x, i) => '<li class="prow"><div class="pnum">' + (i + 1) + '</div><div class="pmain"><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><div class="pbtn"><button class="pdone" data-i="' + i + '">Done ✓</button><button class="link svgo" data-i="' + i + '">Show me how</button></div></div></li>';
     let h = '';
     if (top) h += '<div class="answer plantop"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div class="pbtn" style="margin-top:12px"><button class="primary pdone" data-i="0">Done ✓</button><button class="svgo ghost" data-i="0">Show me how</button></div></div>';
     else h += '<div class="answer plantop"><div class="k">your plan</div><div class="what">Nothing big left to do</div><div class="how">' + (R.items.length ? 'Your potentials are close to the best they can be. Keep your cubes for new items.' : 'Upload your items\' Potential Options too, and the plan says which item to cube first.') + '</div></div>';
     if (rest.length) h += '<h3 class="planh">Then, in this order</h3><ol class="plist">' + rest.map((x, i) => row(x, i + 1)).join('') + '</ol>';
-    if (ask.length) h += '<div class="planask"><h3 class="planh" style="margin-top:0">Add the rest of the game to your plan</h3><p class="note">' + (ask.length === 1 ? 'One thing' : ask.length + ' things') + ' a screenshot can\'t show. One tap each.</p>' + ask.map(q => '<div class="paq"><div class="paqq">' + esc(q.q) + '</div><div class="svopts">' + q.opts.map(o => '<button class="svopt sm" data-q="' + q.id + '" data-v="' + o[0] + '">' + esc(o[1]) + '</button>').join('') + '</div></div>').join('') + '</div>';
+    const miss = planMissing(R);
+    if (miss.length) h += '<div class="planmiss"><h3 class="planh" style="margin-top:0">What is missing from your plan</h3><p class="note">Upload these in Step 1 and the plan adds them.</p><ul>' + miss.map(t => '<li>' + t + '</li>').join('') + '</ul></div>';
     const log = G.planLog || [];
     if (log.length) h += '<details class="fold"><summary>Done lately (' + log.length + ')</summary><ul class="guide">' + log.map((e, i) => '<li>' + esc(e.t) + ' <button class="link pundo" data-i="' + i + '">undo</button></li>').join('') + '</ul></details>';
     if (R.later.length) h += '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>';
     const worth = Object.keys(G.stats || {}).length >= 4 ? upStatWorth() : [];
     if (worth.length) { const tp = worth.slice(0, 6), mx = tp[0].g;
       h += '<details class="fold" open><summary>The lines worth most to you now</summary><p class="note" style="margin-top:6px">One legendary potential line of each, worked out from your own stats. Keep these when you cube, reroll Hero Power or Hero\'s Journey.</p><div class="upbest">' + tp.map(r => '<span>' + esc(upBase(r.stat)) + ' ' + r.value + (upUnit(r.stat) === 'pct' ? '%' : '') + '</span><span class="bar" style="width:' + Math.max(4, Math.round(100 * r.g / mx)) + '%"></span><span class="note">+' + (Math.round(r.g * 10) / 10) + '% damage</span>').join('') + '</div>' + (worth.length > 8 ? '<p class="note" style="margin-top:6px">Worth least now: ' + esc(worth.slice(-3).reverse().map(r => upBase(r.stat)).join(', ')) + '.</p>' : '') + '</details>'; }
-    const missing = SLOT_NAMES.filter(sl => !G.myCube.items[cmKey(sl, 'regular')]);
-    if (R.items.length && missing.length) h += '<p class="note" style="margin-top:10px">Items not uploaded yet: ' + esc(missing.join(', ')) + '. Add them in Step 1 and the plan compares them too.</p>';
     h += '<p class="note" style="margin-top:12px"><b>Free, every week:</b> ' + R.free.map(esc).join(' ') + '</p>';
     el.innerHTML = h;
     el.querySelectorAll('.svgo').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planGo(x.go()); }));
     el.querySelectorAll('.pdone').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planDone(x); }));
     el.querySelectorAll('.pundo').forEach(b => b.addEventListener('click', () => planUndo(+b.dataset.i)));
-    el.querySelectorAll('.planask .svopt').forEach(b => b.addEventListener('click', () => { sv.a[b.dataset.q] = b.dataset.v; persist(); svPaint(); }));
   }
   // the detail cards: one shown at a time, picked from a row of tiles
   const TOOLS = [['cubeCard', 'Cubing', 'which item, when to stop'], ['sfCard', 'Star force', 'how far, and the risk'], ['scCard', 'Scrolls', 'what goes in each slot'], ['hpCard', 'Hero Power', 'what to lock and reroll'], ['jnCard', 'Hero\'s Journey', 'reroll or leave it'], ['coCard', 'Companions', 'which seven to take'], ['artCard', 'Artifacts', 'which to wear'], ['bsCard', 'Boss tickets', 'which boss, which piece'], ['itCard', 'New items', 'keep or dismantle'], ['cmpCard', 'Compare', 'is this better than that?']];
@@ -4866,6 +4913,35 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     return { stat: best.name, value: near, sure: best.s >= 0.8 && Math.abs(near - l.value) < 1e-6 && l.conf >= UP_SURE };
   }
   const UP_PITY = { epic: [150], unique: [333, 417], legendary: [714] };
+  // star force: the item's picture (left of its name) shows ★18 in its bottom-right corner, white digits with a dark rim on a
+  // light tile. Keep the light areas that the dark rim closes in (the insides of the digits), drop everything that reaches the
+  // edge of the crop, and Tesseract reads what is left as plain black digits.
+  async function upStar(c, nb, rec) {
+    if (!nb || !(nb.h > 4)) return null;
+    const h = nb.h, x0 = Math.max(0, nb.x0 - 2.9 * h), x1 = Math.max(x0 + 4, nb.x0 - 0.6 * h), cy = (nb.y0 + nb.y1) / 2, y0 = cy + 0.55 * h, y1 = Math.min(c.height, cy + 2.7 * h);
+    const sw = x1 - x0, sh = y1 - y0; if (sw < 6 || sh < 6) return null;
+    const W = 300, H = Math.round(W * sh / sw), t = document.createElement('canvas'); t.width = W; t.height = H;
+    const g = t.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x0, y0, sw, sh, 0, 0, W, H);
+    const im = g.getImageData(0, 0, W, H), d = im.data, light = new Uint8Array(W * H);
+    for (let i = 0, p = 0; p < W * H; p++, i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); light[p] = (mx - mn < 40 && (r + gg + b) / 3 < 190) ? 0 : 1; }
+    const keep = new Uint8Array(W * H), seen = new Uint8Array(W * H), q = new Int32Array(W * H);
+    for (let s = 0; s < W * H; s++) {
+      if (!light[s] || seen[s]) continue;
+      let qh = 0, qt = 0, edge = false; q[qt++] = s; seen[s] = 1;
+      while (qh < qt) { const p = q[qh++], x = p % W, y = (p / W) | 0; if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = true;
+        if (x > 0 && light[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; q[qt++] = p - 1; } if (x < W - 1 && light[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; q[qt++] = p + 1; }
+        if (y > 0 && light[p - W] && !seen[p - W]) { seen[p - W] = 1; q[qt++] = p - W; } if (y < H - 1 && light[p + W] && !seen[p + W]) { seen[p + W] = 1; q[qt++] = p + W; } }
+      if (!edge && qt >= 120) for (let k = 0; k < qt; k++) keep[q[k]] = 1;
+    }
+    const o = document.createElement('canvas'), P = 20; o.width = W + 2 * P; o.height = H + 2 * P;
+    const og = o.getContext('2d'); og.fillStyle = '#fff'; og.fillRect(0, 0, o.width, o.height);
+    const oi = og.getImageData(P, P, W, H), od = oi.data; for (let p = 0; p < W * H; p++) { const v = keep[p] ? 0 : 255; od[4 * p] = od[4 * p + 1] = od[4 * p + 2] = v; od[4 * p + 3] = 255; }
+    og.putImageData(oi, P, P);
+    try {
+      const r = await rec(o); const m = /\d{1,2}/.exec(String(r.text || '').replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/\s+/g, ''));
+      const n = m ? +m[0] : null; return n != null && n >= 0 && n <= 30 ? { star: n, conf: (r.confidence || 0) / 100 } : null;
+    } catch (e) { return null; }
+  }
   function upAddItem(r) {
     const it = r.item, used = new Set(UP.items.map(x => x.slot).concat(Object.values(G.myCube.items).map(x => x.slot)));
     let slot = it.slot; if (slot === 'Ring' && UP.items.some(x => x.slot === 'Ring')) slot = 'Ring 2';
@@ -4874,7 +4950,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       const pmax = pityMaxFor(rank, p.kind === 'bonus'), pityOk = p.pity != null && (!p.pityMax || p.pityMax === pmax || (UP_PITY[rank] || []).includes(p.pityMax));
       const sl = slot || 'Hat';
       const lines = [0, 1, 2].map(i => p.lines[i] ? upMatchLine(sl, rank, i, p.lines[i]) : { stat: null, value: null, sure: false });
-      UP.items.push({ name: it.name, slot: sl, slotSure: !!slot, kind: p.kind, rank, rankSure: RANKS.includes(p.rank), pity: p.pity != null && (!pmax || p.pity <= pmax) ? p.pity : 0, pitySure: rank === 'mystic' || pityOk, lines });
+      UP.items.push({ name: it.name, star: r.star, slot: sl, slotSure: !!slot, kind: p.kind, rank, rankSure: RANKS.includes(p.rank), pity: p.pity != null && (!pmax || p.pity <= pmax) ? p.pity : 0, pitySure: rank === 'mystic' || pityOk, lines });
     }
     void used;
   }
@@ -4887,7 +4963,8 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         const c = await upCanvas(f);
         const rec = async (img, rect) => (await w.recognize(img, rect ? { rectangle: rect } : {})).data;
         const r = await MMOCR.read(c, c.width, c.height, rec); UP.log.push(f.name + ': ' + r.kind);
-        if (r.kind === 'item') { const n0 = UP.items.length; upAddItem(r); let saved = 0; for (const u of UP.items.slice(n0)) if (invPut(u)) saved++; if (saved) { G.upAt = G.upAt || Date.now(); persist(); clearTimeout(UP.rt); UP.rt = setTimeout(() => { recompute(); }, 400); } }
+        if (r.kind === 'item') { const st = await upStar(c, r.item.nameBox, rec); r.star = st && st.conf >= 0.5 ? st.star : null; UP.log.push(f.name + ': star ' + (st ? st.star + ' (' + st.conf.toFixed(2) + ')' : '-')); const n0 = UP.items.length; upAddItem(r); let saved = 0; for (const u of UP.items.slice(n0)) if (invPut(u)) saved++; if (saved) { G.upAt = G.upAt || Date.now(); persist(); clearTimeout(UP.rt); UP.rt = setTimeout(() => { recompute(); }, 400); } }
+        else if (r.kind === 'journey') { const n = jnPut(r.journey); if (n) { (UP.jn = UP.jn || []).push(n); UP.log.push(f.name + ': journey ch ' + n.ch + ' ' + n.tiers.join(',')); } else UP.unknown = (UP.unknown || 0) + 1; }
         else if (r.kind === 'stats') for (const [k, v] of Object.entries(r.stats)) { const old = UP.stats[k]; if (!old || v.conf > old.conf) UP.stats[k] = Object.assign({}, v, { img: v.conf < UP_SURE ? upCrop(c, v.bbox) : null }); }
         else UP.unknown = (UP.unknown || 0) + 1;
       } catch (e) { UP.unknown = (UP.unknown || 0) + 1; UP.log.push(f.name + ': ' + e.message); }
@@ -4897,7 +4974,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function upStatus() {
     const el = $('upStat'); el.hidden = false;
     if (UP.done < UP.total) el.innerHTML = 'Reading screenshot ' + (UP.done + 1) + ' of ' + UP.total + '…' + (UP.done === 0 && !UP.worker ? ' <span class="note">(the first time takes a few seconds longer: the reader is about 7 MB and is kept for next time)</span>' : '') + '<div class="upbar"><span style="width:' + Math.round(100 * UP.done / UP.total) + '%"></span></div>';
-    else el.innerHTML = 'Read ' + UP.total + ' screenshot' + (UP.total === 1 ? '' : 's') + '.' + (UP.unknown ? ' ' + UP.unknown + ' did not look like the stat list or an item\'s Potential Options, so they were skipped.' : '') + ' Check the numbers below, then press <b>Use these numbers</b>.';
+    else el.innerHTML = 'Read ' + UP.total + ' screenshot' + (UP.total === 1 ? '' : 's') + '.' + (UP.jn && UP.jn.length ? ' Hero\'s Journey saved: ' + UP.jn.map(n => 'chapter ' + n.ch + ' (Attack ' + esc(n.tiers[0]) + ')').join(', ') + '.' : '') + (UP.unknown ? ' ' + UP.unknown + ' did not look like the stat list, an item\'s Potential Options or a Hero\'s Journey node, so they were skipped.' : '') + ' Check the numbers below, then press <b>Use these numbers</b>.';
   }
   const UP_STATDEFS = () => [{ k: 'cp', n: 'CP', f: 'big' }].concat(ST_TOP, [{ k: upMainKey(), n: (MM.CLASSES[G.job] || ['STR'])[0] + ' (main stat)', f: 'int' }], ST_MORE.filter(d => d.k !== 'main'));
   function upReview() {
