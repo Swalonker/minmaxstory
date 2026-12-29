@@ -631,6 +631,10 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .hbadge.gold { background: #fff4d1; color: #8a5a00; border-color: #e5c25a; }
 .hbadge.silver { background: #f0f2f5; color: #4a5260; border-color: #c5cbd4; }
 .hbadge.blue { background: #e7f1fb; color: #1f5f99; border-color: #a9cbea; }
+.ptabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.ptab { padding: 7px 14px; border-radius: 999px; border: 1px solid #d8cfbf; background: #fffaf0; font: inherit; font-weight: 700; color: #5b5346; cursor: pointer; }
+.ptab.on { background: #1b6f7a; border-color: #1b6f7a; color: #fff; }
+.subcard { margin-top: 10px; }
 .plantoggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 2px; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; }
 .plantoggle .ptl { font-size: 22px; font-weight: 800; color: #1b6f7a; }
 .plantoggle .pts { flex: 1; color: #6b6358; font-size: 14px; }
@@ -676,6 +680,13 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .invt.isroom { border: 2px solid #2a6b80; }
 .invt .sl { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 .invt .nm { font-weight: 800; font-size: 15px; color: #2c3340; }
+.preitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 6px 0; }
+.pit { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid #e3dccd; border-radius: 10px; background: #fffdf7; color: #2a2520; font-size: 13px; line-height: 1.3; }
+.pit b { color: #1b6f7a; }
+.pit img, .pit .noic { width: 44px; height: 44px; border-radius: 8px; flex: none; background: #eee6d6; }
+.pit.swap { border-color: #3fae4a; background: #f1fbf1; }
+.pit em { color: #2c8a36; font-style: normal; font-weight: 700; }
+.iicon { float: right; width: 56px; height: 56px; border-radius: 10px; margin: 0 0 6px 10px; }
 .istar { display: inline-block; font-size: 12px; font-weight: 800; color: #7a5200; background: #ffe58a; border: 1px solid #e0b93a; border-radius: 6px; padding: 0 6px; vertical-align: 2px; }
 .qbar { height: 7px; border-radius: 4px; background: #efe5cf; overflow: hidden; }
 .qbar span { display: block; height: 100%; background: linear-gradient(90deg, #e0a13b, #3d9f38); }
@@ -738,8 +749,53 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
   </div>
 
   <div class="card" id="invCard">
-    <h2>Your items</h2>
+    <button type="button" class="plantoggle" id="invToggle" aria-expanded="true"><span class="ptl">Your items</span><span class="pts" id="invSum"></span><span class="ptc">▾</span></button>
+    <div id="invWrap">
     <div id="invBody"></div>
+    <details class="fold" id="itFold"><summary>New item — keep it or dismantle it?</summary>
+  <div class="subcard" id="itCard">
+    <p class="note" style="margin-top:4px">A new drop — keep it or dismantle it? Pick the lines it came with (one to four). Only <b>one</b> line per item can ever be reconfigured, so what counts is how many good lines it already has.</p>
+    <div class="lines4">
+      <label class="f"><span class="l">Line 1</span><select class="itl" data-i="0"></select></label>
+      <label class="f"><span class="l">Line 2</span><select class="itl" data-i="1"></select></label>
+      <label class="f"><span class="l">Line 3</span><select class="itl" data-i="2"></select></label>
+      <label class="f"><span class="l">Line 4</span><select class="itl" data-i="3"></select></label>
+    </div>
+    <div class="answer" id="itAns"></div>
+    <div class="tiers" id="itRows"></div>
+    <details class="fold" id="itLook"><summary>What to look out for on any item</summary>
+      <div class="tiers" id="itLookRows" style="margin-top:10px"></div>
+      <p class="note" style="margin-top:10px">Reconfiguring: you pick one line and that choice is final for the item — pick one that does nothing. Every result is equally likely, and lines the item already has cannot come up. Each try costs more than the last, up to five times the first price. Reconfiguring a line also wipes its enchant, so use enchant scrolls on lines you are keeping.</p>
+    </details>
+  </div>
+    </details>
+    <details class="fold" id="cmpFold"><summary>Is this better than that?</summary>
+  <div class="subcard" id="cmpCard">
+    <p class="note" style="margin-top:4px">A Hero's Journey roll, a potential line, two items — put one on each side.</p>
+    <div class="cmp">
+      <div class="side a"><div class="tag">A</div><div id="cmpA"></div></div>
+      <div class="side b"><div class="tag">B</div><div id="cmpB"></div></div>
+    </div>
+    <div class="answer" id="cmpAns"></div>
+    <div class="bars" id="cmpBars" hidden></div>
+    <p class="note" id="cmpWhy" style="margin-top:8px"></p>
+  </div>
+    </details>
+    </div>
+  </div>
+
+  <div class="card" id="artSec">
+    <button type="button" class="plantoggle" id="artToggle" aria-expanded="false"><span class="ptl">Your artifacts</span><span class="pts">which you own, which to wear</span><span class="ptc">▾</span></button>
+    <div id="artWrap" hidden>
+  <div class="subcard" id="artCard">
+    <p class="note" style="margin-top:4px">Open “All artifacts”, tick the ones you own and set their awakening stage; tick <b>on</b> for the ones you wear and they move up onto the page. Each artifact has three potential lines that open at ★1, ★3 and ★5 — pick the lines you can see and tick the ones that are unlocked. You wear three or four, depending on your awakening level. Swapping is free; awakening is weekly-limited, so the page never tells you to awaken.</p>
+    <div class="answer" id="artMineAns" style="margin-top:10px"></div>
+    <div id="artWorn" style="margin-top:10px"></div>
+    <details class="fold" id="artFold"><summary id="artSum">All artifacts — tick the ones you own</summary>
+      <div id="artList" style="margin-top:8px"></div>
+    </details>
+  </div>
+    </div>
   </div>
 
   <div class="card" id="upCard">
@@ -783,14 +839,15 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     <h2 class="toolh">Every part of the game, in detail</h2>
     <p class="note">The plan above sends you to the right one. Pick any to look closer.</p>
     <nav class="toolnav" id="toolNav"></nav>
-  <div class="card" id="cubeCard">
+  <div class="card" id="cubeCard" hidden>
     <h2>Cubing</h2>
+    <div id="ckHost">
     <div class="pick" style="margin-top:8px">
       <label class="f sm"><span class="l">Item</span><select id="cSlot"></select></label>
       <label class="f sm"><span class="l">Potential rank</span><select id="cRank"></select></label>
     </div>
     <div class="answer" id="cubeAns"></div>
-    <details class="fold" id="cubeCheck" open><summary>Check my item — should I cube it again?</summary>
+    <details class="fold" id="cubeCheck" open><summary>Check a roll — keep it or cube again?</summary>
       <div class="pick">
         <label class="f sm"><span class="l">Potential</span><select id="ckKind"><option value="regular">Regular</option><option value="bonus">Bonus</option></select></label>
         <label class="f sm"><span class="l">Cubes used since its last rank-up</span><select id="ckPity"></select></label>
@@ -803,6 +860,7 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
       <div class="answer" id="ckAns" style="margin-top:12px"></div>
       <div class="row" style="margin-top:10px;align-items:center;gap:10px 12px"><button id="ckSave">Save to my items</button><span class="note" id="ckSaved">Saves this slot with the lines above, so “My items” below can tell you which one to cube next.</span></div>
     </details>
+    </div>
     <details class="fold" id="cubeMine"><summary id="cmSum">My items — which one to cube next</summary>
       <p class="note" style="margin-top:8px">Fill an item in under “Check my item” and press <b>Save to my items</b>; do the same for its bonus potential with Potential set to Bonus. Everything you save is listed here and compared. It stays in this browser only.</p>
       <div class="answer" id="cmAns"></div>
@@ -843,23 +901,6 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     </details>
     <details class="fold" id="scLater"><summary>Later — when every slot is full and spell trace piles up</summary>
       <div id="scLaterText"></div>
-    </details>
-  </div>
-
-  <div class="card" id="itCard">
-    <h2>Items</h2>
-    <p class="note" style="margin-top:4px">A new drop — keep it or dismantle it? Pick the lines it came with (one to four). Only <b>one</b> line per item can ever be reconfigured, so what counts is how many good lines it already has.</p>
-    <div class="lines4">
-      <label class="f"><span class="l">Line 1</span><select class="itl" data-i="0"></select></label>
-      <label class="f"><span class="l">Line 2</span><select class="itl" data-i="1"></select></label>
-      <label class="f"><span class="l">Line 3</span><select class="itl" data-i="2"></select></label>
-      <label class="f"><span class="l">Line 4</span><select class="itl" data-i="3"></select></label>
-    </div>
-    <div class="answer" id="itAns"></div>
-    <div class="tiers" id="itRows"></div>
-    <details class="fold" id="itLook"><summary>What to look out for on any item</summary>
-      <div class="tiers" id="itLookRows" style="margin-top:10px"></div>
-      <p class="note" style="margin-top:10px">Reconfiguring: you pick one line and that choice is final for the item — pick one that does nothing. Every result is equally likely, and lines the item already has cannot come up. Each try costs more than the last, up to five times the first price. Reconfiguring a line also wipes its enchant, so use enchant scrolls on lines you are keeping.</p>
     </details>
   </div>
 
@@ -906,16 +947,6 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     </details>
   </div>
 
-  <div class="card" id="artCard">
-    <h2>Artifacts</h2>
-    <p class="note" style="margin-top:4px">Open “All artifacts”, tick the ones you own and set their awakening stage; tick <b>on</b> for the ones you wear and they move up onto the page. Each artifact has three potential lines that open at ★1, ★3 and ★5 — pick the lines you can see and tick the ones that are unlocked. You wear three or four, depending on your awakening level. Swapping is free; awakening is weekly-limited, so the page never tells you to awaken.</p>
-    <div class="answer" id="artMineAns" style="margin-top:10px"></div>
-    <div id="artWorn" style="margin-top:10px"></div>
-    <details class="fold" id="artFold"><summary id="artSum">All artifacts — tick the ones you own</summary>
-      <div id="artList" style="margin-top:8px"></div>
-    </details>
-  </div>
-
   <div class="card" id="coCard">
     <h2>Companions</h2>
     <p class="note" style="margin-top:4px">Which seven to take: one main and six subs. All seven give their equip effect; only the main uses its skills, and only while it is out (30 seconds in every 90). Open “My companions” and set the level of each one you own — pulls are random, so the page only picks from what you have.</p>
@@ -924,18 +955,6 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
       <div class="cogrid" id="coGrid"></div>
     </details>
     <p class="note" id="coNote" style="margin-top:10px"></p>
-  </div>
-
-  <div class="card" id="cmpCard">
-    <h2>Is this better than that?</h2>
-    <p class="note" style="margin-top:4px">A Hero's Journey roll, a potential line, two items — put one on each side.</p>
-    <div class="cmp">
-      <div class="side a"><div class="tag">A</div><div id="cmpA"></div></div>
-      <div class="side b"><div class="tag">B</div><div id="cmpB"></div></div>
-    </div>
-    <div class="answer" id="cmpAns"></div>
-    <div class="bars" id="cmpBars" hidden></div>
-    <p class="note" id="cmpWhy" style="margin-top:8px"></p>
   </div>
 
   </section>
@@ -3552,12 +3571,10 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   const bestRoll = (slot, rank) => { const c = EQUIP.ceiling(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value), x = exclusive(slot, rank);
     if (!x) return c; const o = EQUIP.ceiling(DATA.cube, rank, null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value); return [x.stat + ' ' + x.top].concat(o.slice(0, 2)); };
   // "minimum" = the weakest roll that already beats the lines you have (stop there), "best" = the top roll at this rank
-  const minBest = (s, slot, rank, lines) => { const w = ((s && s.weakest && s.weakest[0]) || []).filter(id => id !== '*'); let b = [], x = null; try { b = bestRoll(slot, rank); x = exclusive(slot, rank); } catch (e) {}
-    const has = x && (lines || []).some(l => l.stat === x.stat), xs = x ? x.stat.replace(/ %$/, '') : '';
+  const minBest = (s, slot, rank, lines) => { const w = ((s && s.weakest && s.weakest[0]) || []).filter(id => id !== '*'); let b = []; try { b = bestRoll(slot, rank); } catch (e) {}
     return (w.length || b.length) ? '<div class="minbest">' +
-      (x ? '<div><span class="mbk own">Only here</span> <b>' + esc(xs) + '</b>: no other item can roll it, so ' + (has ? 'yours is worth keeping: tick “Remember Current Option” on it.' : 'stop the moment it shows up, whatever the other lines. About ' + (x.p >= 0.5 ? 'every other cube' : '1 cube in ' + Math.max(2, Math.round(1 / x.p))) + ' shows it.') + '</div>' : '') +
-      (w.length ? '<div><span class="mbk">Minimum</span> ' + (x && !has ? 'without ' + esc(xs) + ', ' : '') + 'stop at <b>' + esc(w.map(fmtLine).join(' + ')) + '</b> or better</div>' : '') +
-      (b.length ? '<div><span class="mbk best">Best</span> <b>' + esc(b.map(fmtLine).join(' + ')) + '</b> <span class="note">(the top roll at ' + esc(rank) + ')</span></div>' : '') + '</div>' : ''; };
+      (w.length ? '<div><span class="mbk">Stop at</span> <b>' + esc(w.map(fmtLine).join(' + ')) + '</b> or better</div>' : '') +
+      (b.length ? '<div><span class="mbk best">Best</span> <b>' + esc(b.map(fmtLine).join(' + ')) + '</b></div>' : '') + '</div>' : ''; };
   function cubeGeneral() {
     const slot = $('cSlot').value, rank = $('cRank').value, P = poolsFor(slot, rank);
     const seen = {}; for (const pos of ['line1', 'line2', 'line3']) for (const e of P[pos]) { const id = e.stat + ' ' + e.value; if (seen[id]) continue; seen[id] = { stat: e.stat, value: e.value, key: EQUIP.keyFor(e.stat, mainName), sig: !!e.signature }; }
@@ -3712,7 +3729,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const it = G.myCube.items[key]; if (!it) return;
     $('cSlot').value = it.slot; $('cRank').value = it.rank; $('ckKind').value = it.kind; G.cube = { slot: it.slot, rank: it.rank };
     if ([...$('ckPity').options].some(o => +o.value === +it.pity)) $('ckPity').value = String(it.pity);
-    cubeGeneral(); ckStats(it.lines); ckRun(); toolOpen('cubeCard'); $('cubeCheck').open = true; $('cubeCheck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    cubeGeneral(); ckStats(it.lines); ckRun(); G.planTab = it.kind === 'bonus' ? 'bonus' : 'cube'; planOpen(true, true); svPaint(); $('cubeCheck').open = true; $('ckHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function cmHero(el, rows, bonus) {
     const k = bonus ? 'bonus cube next' : 'cube next', cubeW = bonus ? 'bonus cube' : 'cube';
@@ -4312,7 +4329,15 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const a = G.sv.a, out = [], later = [], free = [], has = k => a[k] != null && a[k] !== '';
     // star force: every item from where it is to the next safe stop
     const n = +a.sf, sfStep = (type, from, to) => { let g = 0, sc = 0; for (let k = from; k < to; k++) { const r = STARFORCE.rank(SF, [Object.assign({}, SF_TYPICAL[type], { stars: k })], V.vMix, EQUIP.keyFor, mainName, { destroyResetTo: 12 })[0]; if (!r || !isFinite(r.expScrolls)) break; g += r.gain; sc += r.expScrolls; } return { g, sc }; };
-    if (!has('sf')) {} else if (n < 20) {
+    const worn = (G.inv || []).filter(e => (G.wear || {})[e.slot] === e.id && e.star != null);
+    if (worn.length) {
+      const ACC = /ring|pendant|necklace|earring|eye|face|pocket|emblem|badge/i, low = Math.min(...worn.map(e => e.star));
+      if (low < 20) {
+        const to = low < 17 ? 17 : low + 1, which = worn.filter(e => e.star === low), A = sfStep('armour', low, to), B = sfStep('accessory', low, to);
+        const one = e => ACC.test(e.slot) ? B : A, g = Math.max(...which.map(e => one(e).g)), first = which.slice().sort((x, y) => one(y).g - one(x).g)[0];
+        out.push({ id: 'sfi', gain: g * 2.5, title: 'Star force: ★' + to + ' on ' + (which.length >= worn.length ? 'every item' : 'your ★' + low + ' items'), how: 'Start with your ' + esc(first.slot) + (which.length > 1 ? ', then ' + esc(which.filter(e => e !== first).map(e => e.slot).join(', ')) : '') + '. ' + 'About ' + svRound(Math.round(one(first).sc)) + ' star force scrolls.', uses: 'star force scrolls, mesos', go: () => { $('sfStar').value = String(low); sfPaint(); return 'sfCard'; } });
+      } else later.push('Star force past ★20 — only with scrolls to spare.');
+    } else if (!has('sf')) {} else if (n < 20) {
       const to = n < 17 ? 17 : n + 1, A = sfStep('armour', n, to), B = sfStep('accessory', n, to), per = Math.round((A.sc + B.sc) / 2);
       out.push({ id: 'sf', set: [['sf', to >= 19 ? '20' : to >= 18 ? '18' : '17']], gain: 8 * A.g + 6 * B.g, title: n < 17 ? 'Star force: take every item to ★17' : 'Star force: ★' + to + ' on every item', how: (n < 17 ? 'Up to ★17 a failed try never loses a star. ' : 'A failed try only keeps the star here. ') + 'About ' + svRound(per) + ' star force scrolls an item on average.', uses: 'star force scrolls, mesos', go: () => { $('sfStar').value = String(n); sfPaint(); return 'sfCard'; } });
     } else later.push('Star force past ★20 — a failed try can destroy the item, so only with scrolls to spare.');
@@ -4328,12 +4353,12 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const junkOf = rank => { const e = poolsFor('Bottom', rank).line1.find(x => /Max HP|Defense/.test(x.stat)) || poolsFor('Bottom', rank).line1[0]; return { stat: e.stat, value: e.value }; };
     const cube = (rank, kind) => { const j = junkOf(rank); return cmScore({ slot: 'Bottom', rank, kind, pity: 0, lines: [j, j, j] }).s; };
     const dead = +a.dead, rk = RANKS.includes(a.rank) ? a.rank : 'unique', rkName = rk.charAt(0).toUpperCase() + rk.slice(1);
-    if (opt.items || !has('dead')) {} else if (dead > 0) { const s = cube(rk, 'regular'); out.push({ id: 'cube', set: [['dead', '0']], gain: dead * s.ev * 1.5, title: 'Cubing: reroll the items with dead lines', how: 'Any item with three lines that do nothing: cube it until one great line or two fine ones show. Start with the worst item.', uses: 'cubes, mesos', go: () => { $('cRank').value = rk; $('cRank').dispatchEvent(new Event('input')); return 'cubeCard'; } }); }
+    if (opt.items || !has('dead')) {} else if (dead > 0) { const s = cube(rk, 'regular'); out.push({ id: 'cube', set: [['dead', '0']], gain: dead * s.ev * 1.5, title: 'Cubing: reroll the items with dead lines', how: 'Any item with three lines that do nothing: cube it until one great line or two fine ones show. Start with the worst item.', uses: 'cubes, mesos', go: () => { $('cRank').value = rk; $('cRank').dispatchEvent(new Event('input')); return 'ckHost'; } }); }
     else if (rk !== 'mystic') later.push('Cubing — your lines all count. Cube only an item that is close to its rank-up; save the rest.');
     else later.push('Cubing — your lines all count. Save your cubes for new items.');
     // bonus potential: same working, at the rank they are at (a higher rank rolls bigger lines, so a dead item there costs more)
     const brk = a.brank === 'none' || !a.brank ? 'epic' : a.brank, bdead = a.brank === 'none' || !a.brank ? 12 : +a.bdead || 0;
-    const bGo = () => { $('cRank').value = brk; $('cRank').dispatchEvent(new Event('input')); $('ckKind').value = 'bonus'; $('ckKind').dispatchEvent(new Event('input')); $('cubeCheck').open = true; return 'cubeCard'; };
+    const bGo = () => { $('cRank').value = brk; $('cRank').dispatchEvent(new Event('input')); $('ckKind').value = 'bonus'; $('ckKind').dispatchEvent(new Event('input')); $('cubeCheck').open = true; return 'ckHost'; };
     if (opt.items || !has('brank')) {} else if (bdead > 0) { const s = cube(brk, 'bonus'); out.push({ id: 'bonus', set: [['brank', a.brank === 'none' || !a.brank ? 'epic' : a.brank], ['bdead', '0']], gain: bdead * s.ev * 1.5, title: a.brank === 'none' || !a.brank ? 'Bonus potential: start on it' : 'Bonus potential: reroll the items with dead bonus lines', how: 'It works like cubing, with bonus cubes: reroll an item until one great line or two fine ones show. The lists are on the Cubing card with Potential set to Bonus.', uses: 'bonus cubes, mesos', go: bGo }); }
     else later.push('Bonus potential — your lines all count. Use bonus cubes only on an item that is close to its rank-up.');
     // Hero Power ability: everyone locks and rerolls, so what is left to gain is the colour of the lines. A window of
@@ -4357,8 +4382,6 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     else { let g = 0; for (const c of chs) { const L = JOURNEY.ladder(J, c, 3); g += Math.max(0, jv(L, 3) - jv(L, 5)); }
       if (g * 0.5 >= 0.3) out.push({ id: 'jn3', gain: g * 0.5, title: 'Hero\'s Journey: keep Attack locked, reroll for the third line', how: 'On chapters where the third line is a damage stat, reroll with the Attack line locked until the third line is Legendary or better. Skip chapters where the third line adds no damage.', uses: 'lock currency, mesos', go: () => 'jnCard' });
       else later.push('Hero\'s Journey — your Attack lines are at the top. The third lines have little left to give.'); }
-    free.push('Use every Boss Raid ticket each week — they do not carry over. The Boss tickets card says which boss.');
-    free.push('Check your seven companions against the Companions card — swapping costs nothing.');
     out.sort((x, y) => y.gain - x.gain);
     const keep = out.filter(x => x.gain >= 0.3); for (const x of out) if (x.gain < 0.3) later.push(x.title.split(':')[0] + ' — little left to gain for now.');
     return { rows: keep, later, free };
@@ -4384,6 +4407,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     if (e.slot !== u.slot) { if (G.wear[e.slot] === id) { delete G.wear[e.slot]; invSync(e.slot); } e.slot = u.slot; }
     if (u.name) e.name = u.name;
     if (u.star != null) { e.star = u.star; invStarPlan(); }
+    if (u.icon) e.icon = u.icon;
     e.pots[u.kind] = { rank: u.rank, pity: u.rank === 'mystic' ? 0 : +u.pity || 0, lines }; e.at = Date.now();
     G.wear[u.slot] = id; invSync(u.slot); return true;
   }
@@ -4421,6 +4445,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]), n: G.inv.filter(x => x.slot === sl).length }));
     const have = worn.filter(w => w.e).map(w => Object.assign(w, { sc: invScore(w.e) }));
     $('invCard').hidden = false;
+    if ($('invSum')) $('invSum').textContent = have.length ? have.length + ' of ' + SLOT_NAMES.length + ' slots uploaded' + (G.inv.length > have.length ? ', ' + (G.inv.length - have.length) + ' spare' : '') : 'upload them below';
     if (!have.length) { el.innerHTML = '<p class="note" style="margin-top:6px">Upload the Potential Options screen of each item below and it is saved here straight away: every item you own, spares too. Then this card shows your weakest item, where there is most to gain, and the best of your items for every mode below.</p>'; return; }
     const weak = have.slice().sort((a, b) => a.sc.q - b.sc.q)[0], room = have.slice().sort((a, b) => b.sc.room - a.sc.room)[0];
     const pct = x => Math.round(x * 100) + '%', dmg = x => '+' + (Math.round(x * 10) / 10) + '% damage';
@@ -4430,7 +4455,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     h += '<div class="invgrid">' + worn.filter(w => w.e).map(w => {
       const sc = w.sc, pot = (k, lab) => { const p = w.e.pots[k]; if (!p) return '<div class="ip none"><span class="note">' + lab + ': not read</span></div>'; return '<div class="ip"><span class="rk" style="background:' + RANK_COL[p.rank] + '">' + esc(p.rank.charAt(0).toUpperCase() + p.rank.slice(1)) + '</span><span class="note">' + lab + '</span><div class="ln">' + p.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join('<br>') + '</div></div>'; };
       const others = G.inv.filter(x => x.slot === w.sl);
-      return '<div class="invt' + (w === weak ? ' isweak' : '') + (w === room ? ' isroom' : '') + '"><div class="sl">' + esc(w.sl) + (w.n > 1 ? ' <span class="chip">' + w.n + ' owned</span>' : '') + '</div><div class="nm">' + esc(w.e.name || '—') + (w.e.star != null ? ' <span class="istar">★' + w.e.star + '</span>' : '') + '</div>' +
+      return '<div class="invt' + (w === weak ? ' isweak' : '') + (w === room ? ' isroom' : '') + '">' + (w.e.icon ? '<img class="iicon" alt="" src="' + w.e.icon + '">' : '') + '<div class="sl">' + esc(w.sl) + (w.n > 1 ? ' <span class="chip">' + w.n + ' owned</span>' : '') + '</div><div class="nm">' + esc(w.e.name || '—') + (w.e.star != null ? ' <span class="istar">★' + w.e.star + '</span>' : '') + '</div>' +
         '<div class="qbar"><span style="width:' + Math.max(3, Math.round(sc.q * 100)) + '%"></span></div><div class="note">' + pct(sc.q) + ' of the best roll' + (sc.room > 0.05 ? ' · ' + dmg(sc.room) + ' left' : '') + '</div>' +
         pot('regular', 'Potential') + pot('bonus', 'Bonus') +
         '<div class="ia">' + (others.length > 1 ? '<select class="invwear" data-sl="' + esc(w.sl) + '">' + others.map(x => '<option value="' + esc(x.id) + '"' + (x.id === w.e.id ? ' selected' : '') + '>Wearing: ' + esc(x.name || x.slot) + '</option>').join('') + '</select>' : '') +
@@ -4442,7 +4467,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     el.querySelectorAll('.invedit').forEach(b => b.addEventListener('click', () => { const e = G.inv.find(x => x.id === b.dataset.id); if (e) invEdit(e); }));
     el.querySelectorAll('.invdel').forEach(b => b.addEventListener('click', () => { const i = G.inv.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const e = G.inv[i]; G.inv.splice(i, 1); if (G.wear[e.slot] === e.id) { const o = G.inv.find(x => x.slot === e.slot); if (o) G.wear[e.slot] = o.id; else delete G.wear[e.slot]; invSync(e.slot); } persist(); recompute(); toast('Removed ' + (e.name || e.slot)); }));
   }
-  const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, star: e.star, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
+  const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, star: e.star, icon: e.icon, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
   function invEdit(e, only) {
     UP.items = ['regular', 'bonus'].filter(k => e.pots[k] && (!only || only === k)).map(k => upEntry(e, k)); UP.stats = {}; UP.edit = 'item';
     upReview(); upState(); $('upReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4453,9 +4478,11 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const st = (p.stats || []).slice(0, 3).join(' ').toLowerCase(), val = /boss/.test(st) ? V.vBs : /normal monster|target|exp/.test(st) ? V.vBt : V.vMix;
     const rows = [];
     for (const sl of SLOT_NAMES) { const own = G.inv.filter(x => x.slot === sl); if (!own.length) continue; const best = own.slice().sort((a, b) => itemWorth(b, val) - itemWorth(a, val))[0]; rows.push({ sl, best, n: own.length, swap: best.id !== G.wear[sl] }); }
-    const swaps = rows.filter(r => r.swap);
-    return '<div class="lab">Your items for this</div><div class="txt">' + (swaps.length ? 'Swap in: ' + swaps.map(r => '<b>' + esc(r.best.name || r.sl) + '</b> (' + esc(r.sl) + ')').join(', ') + '. Keep the rest on.' : rows.some(r => r.n > 1) ? 'What you wear now is already your best for this.' : 'You have one item per slot uploaded, so wear those. Upload your spare items too and this picks the best set for every mode.') + '</div>';
+    const swaps = rows.filter(r => r.swap), miss = SLOT_NAMES.filter(sl => !rows.some(r => r.sl === sl));
+    return '<div class="lab">Your items for this</div><div class="preitems">' + rows.map(r => '<div class="pit' + (r.swap ? ' swap' : '') + '">' + (r.best.icon ? '<img alt="" src="' + r.best.icon + '">' : '<span class="noic"></span>') + '<span><b>' + esc(r.sl) + '</b><br>' + esc(r.best.name || r.sl) + (r.best.star != null ? ' ★' + r.best.star : '') + (r.swap ? '<br><em>swap this in</em>' : '') + '</span></div>').join('') + '</div>' +
+      '<div class="txt note">' + (swaps.length ? swaps.length + ' to swap for this mode.' : 'What you wear now is already your best for this.') + (miss.length ? ' Not uploaded: ' + esc(miss.join(', ')) + '.' : '') + '</div>';
   }
+
 
   // ================= Your upgrade plan: one list for the whole game, from the screenshots (or the quick questions) =================
   // Rows come from two places: what was uploaded (critical rate, each item's potential) and the answers to the few things a
@@ -4480,13 +4507,16 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     if (st.critRate != null && st.critRate < 100) rows.push({ id: 'crit', gain: 1e9, title: 'Get your critical rate to 100%', how: 'You are at ' + stFmt({ f: 'pct' }, st.critRate) + '. Every point up to 100% makes more of your hits crit, and from 100% the Ring of Cycles and the Book of Ancient turn crit rate into even more damage. Take Critical Rate lines on your potentials and Hero Power until you are there.', uses: 'potential and Hero Power lines', go: () => 'hpCard' });
     const reg = [], bon = [];
     for (const it of items) { try { const r = cmScore(it); (it.kind === 'bonus' ? bon : reg).push(r); } catch (e) {} }
-    const pick = list => list.filter(r => !r.keep).sort((a, b) => b.s.total - a.s.total);
+    // an item is left alone when it already has the line only its slot can roll, or is Mystic with lines near the best roll
+    const goodAlready = it => { const x = exclusive(it.slot, it.rank); if (x && it.lines.some(l => l.stat === x.stat)) return true;
+      if (it.rank !== 'mystic') return false; const best = potBest(it.slot, it.rank, V.vMix); return best > 0 && potWorth(it.slot, it, V.vMix) >= 0.6 * best; };
+    const pick = list => list.filter(r => !r.keep && !goodAlready(r.it)).sort((a, b) => b.s.total - a.s.total);
     const R = pick(reg), B = pick(bon);
     const stopAt = r => (r.s.must.length ? ' Keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”).' : '') + minBest(r.s, r.it.slot, r.it.rank, r.it.lines);
     const lineTxt = it => it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ');
     const itemGain = list => 1.5 * list.slice(0, 3).reduce((t, r) => t + r.s.total, 0);
-    if (R[0]) rows.push({ id: 'icube', item: R[0].it, gain: itemGain(R), title: 'Cube your ' + R[0].it.slot, how: 'Of your items, a cube here is the most likely to pay off for both hunting and bosses' + (R[0].forUp ? ', mostly because it is close to its rank-up' : '') + '. Its lines now: ' + lineTxt(R[0].it) + '.' + stopAt(R[0]) + (R[1] ? ' Next: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes, mesos', go: () => { cmOpen(cmKey(R[0].it.slot, 'regular')); return 'cubeCard'; } });
-    if (B[0]) rows.push({ id: 'ibonus', item: B[0].it, gain: itemGain(B) * 0.8, title: 'Bonus cube your ' + B[0].it.slot, how: 'Bonus cubes are scarce, so spend them on the one item where they count most. Its bonus lines now: ' + lineTxt(B[0].it) + '.' + stopAt(B[0]) + (B[1] ? ' Next: ' + esc(B.slice(1, 3).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'bonus cubes', go: () => { cmOpen(cmKey(B[0].it.slot, 'bonus')); return 'cubeCard'; } });
+    if (R[0]) rows.push({ id: 'icube', item: R[0].it, gain: itemGain(R), title: 'Cube your ' + R[0].it.slot, how: 'Now: ' + lineTxt(R[0].it) + (R[0].forUp ? ' · close to its rank-up' : '') + '.' + stopAt(R[0]) + (R[1] ? ' Next: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes, mesos', go: () => { cmOpen(cmKey(R[0].it.slot, 'regular')); return 'ckHost'; } });
+    if (B[0]) rows.push({ id: 'ibonus', item: B[0].it, gain: itemGain(B) * 0.8, title: 'Bonus cube your ' + B[0].it.slot, how: 'Now: ' + lineTxt(B[0].it) + '.' + stopAt(B[0]) + (B[1] ? ' Next: ' + esc(B.slice(1, 3).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'bonus cubes', go: () => { cmOpen(cmKey(B[0].it.slot, 'bonus')); return 'ckHost'; } });
     const sv = svCompute({ items: items.length > 0 });
     const all = rows.concat(sv.rows).filter(x => !hide[x.id + '|' + x.title]).sort((x, y) => y.gain - x.gain);
     return { rows: all, later: sv.later, free: sv.free, items, R, B };
@@ -4533,29 +4563,47 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     }
     const R = svRes = planCompute(), top = R.rows[0], rest = R.rows.slice(1);
     $('svSum').textContent = top ? 'First: ' + top.title : 'what to upgrade, in order';
-    const row = (x, i) => '<li class="prow"><div class="pnum">' + (i + 1) + '</div><div class="pmain"><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><div class="pbtn"><button class="pdone" data-i="' + i + '">Done ✓</button><button class="link svgo" data-i="' + i + '">Show me how</button></div></div></li>';
-    let h = '';
-    if (top) h += '<div class="answer plantop"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div class="pbtn" style="margin-top:12px"><button class="primary pdone" data-i="0">Done ✓</button><button class="svgo ghost" data-i="0">Show me how</button></div></div>';
-    else h += '<div class="answer plantop"><div class="k">your plan</div><div class="what">Nothing big left to do</div><div class="how">' + (R.items.length ? 'Your potentials are close to the best they can be. Keep your cubes for new items.' : 'Upload your items\' Potential Options too, and the plan says which item to cube first.') + '</div></div>';
-    if (rest.length) h += '<h3 class="planh">Then, in this order</h3><ol class="plist">' + rest.map((x, i) => row(x, i + 1)).join('') + '</ol>';
-    const miss = planMissing(R);
-    if (miss.length) h += '<div class="planmiss"><h3 class="planh" style="margin-top:0">What is missing from your plan</h3><p class="note">Upload these screenshots and the plan adds them.</p><ul>' + miss.map(t => '<li>' + t + '</li>').join('') + '</ul></div>';
-    const log = G.planLog || [];
-    if (log.length) h += '<details class="fold"><summary>Done lately (' + log.length + ')</summary><ul class="guide">' + log.map((e, i) => '<li>' + esc(e.t) + ' <button class="link pundo" data-i="' + i + '">undo</button></li>').join('') + '</ul></details>';
-    if (R.later.length) h += '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>';
-    const worth = Object.keys(G.stats || {}).length >= 4 ? upStatWorth() : [];
-    if (worth.length) { const tp = worth.slice(0, 6), mx = tp[0].g;
-      h += '<details class="fold" open><summary>The lines worth most to you now</summary><p class="note" style="margin-top:6px">One legendary potential line of each, worked out from your own stats. Keep these when you cube, reroll Hero Power or Hero\'s Journey.</p><div class="upbest">' + tp.map(r => '<span>' + esc(upBase(r.stat)) + ' ' + r.value + (upUnit(r.stat) === 'pct' ? '%' : '') + '</span><span class="bar" style="width:' + Math.max(4, Math.round(100 * r.g / mx)) + '%"></span><span class="note">+' + (Math.round(r.g * 10) / 10) + '% damage</span>').join('') + '</div>' + (worth.length > 8 ? '<p class="note" style="margin-top:6px">Worth least now: ' + esc(worth.slice(-3).reverse().map(r => upBase(r.stat)).join(', ')) + '.</p>' : '') + '</details>'; }
-    h += '<p class="note" style="margin-top:12px"><b>Free, every week:</b> ' + R.free.map(esc).join(' ') + '</p>';
+    const row = (x, n) => { const i = R.rows.indexOf(x); return '<li class="prow"><div class="pnum">' + (n + 1) + '</div><div class="pmain"><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><div class="pbtn"><button class="pdone" data-i="' + i + '">Done ✓</button><button class="link svgo" data-i="' + i + '">Show me how</button></div></div></li>'; };
+    // categories to pick from: the whole order, or one part of the game at a time
+    const CAT = { sf: 'sf', sfi: 'sf', icube: 'cube', cube: 'cube', ibonus: 'bonus', bonus: 'bonus', sc: 'sc', ab: 'hp', jn: 'jn', jn3: 'jn' };
+    const TABS = [['all', 'In order'], ['sf', 'Star force'], ['cube', 'Cubing'], ['bonus', 'Bonus cubing'], ['jn', 'Hero\'s Journey'], ['sc', 'Scrolls'], ['hp', 'Hero Power']]
+      .filter(t => t[0] === 'all' || t[0] === 'cube' || (t[0] === 'bonus' && R.items.length) || R.rows.some(x => CAT[x.id] === t[0]));
+    const cur = TABS.some(t => t[0] === G.planTab) ? G.planTab : 'all';
+    let h = '<div class="ptabs">' + TABS.map(t => '<button type="button" class="ptab' + (t[0] === cur ? ' on' : '') + '" data-t="' + t[0] + '">' + esc(t[1]) + '</button>').join('') + '</div>';
+    if (cur === 'all') {
+      if (top) h += '<div class="answer plantop"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div class="pbtn" style="margin-top:12px"><button class="primary pdone" data-i="0">Done ✓</button><button class="svgo ghost" data-i="0">Show me how</button></div></div>';
+      else h += '<div class="answer plantop"><div class="k">your plan</div><div class="what">Nothing big left to do</div><div class="how">' + (R.items.length ? 'Your potentials are close to the best they can be. Keep your cubes for new items.' : 'Upload your items\' Potential Options too, and the plan says which item to cube first.') + '</div></div>';
+      if (rest.length) h += '<h3 class="planh">Then, in this order</h3><ol class="plist">' + rest.map((x, n) => row(x, n + 1)).join('') + '</ol>';
+      const miss = planMissing(R);
+      if (miss.length) h += '<div class="planmiss"><h3 class="planh" style="margin-top:0">What is missing from your plan</h3><p class="note">Upload these screenshots and the plan adds them.</p><ul>' + miss.map(t => '<li>' + t + '</li>').join('') + '</ul></div>';
+      const log = G.planLog || [];
+      if (log.length) h += '<details class="fold"><summary>Done lately (' + log.length + ')</summary><ul class="guide">' + log.map((e, i) => '<li>' + esc(e.t) + ' <button class="link pundo" data-i="' + i + '">undo</button></li>').join('') + '</ul></details>';
+      if (R.later.length) h += '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>';
+    } else if (cur === 'cube' || cur === 'bonus') {
+      const list = cur === 'cube' ? R.R : R.B, kind = cur === 'cube' ? 'regular' : 'bonus';
+      if (R.items.length) h += '<div class="answer plantop"><div class="k">your cubes go on</div><div class="what" style="font-size:20px">Potential cubes → ' + esc(R.R[0] ? R.R[0].it.slot : 'none of your items now') + '<br>Bonus potential cubes → ' + esc(R.B[0] ? R.B[0].it.slot : 'none of your items now') + '</div><div class="how">Picked from every item you uploaded, by the damage a cube there is most likely to add.</div></div>';
+      if (list.length) h += '<ol class="plist">' + list.map((r, n) => '<li class="prow"><div class="pnum">' + (n + 1) + '</div><div class="pmain"><div class="svt"><b>' + (cur === 'cube' ? 'Cube' : 'Bonus cube') + ' your ' + esc(r.it.slot) + '</b> <span class="note">' + esc(r.it.rank) + '</span></div><div class="note">Now: ' + r.it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ') + '</div>' + minBest(r.s, r.it.slot, r.it.rank, r.it.lines) + '<div class="pbtn"><button class="link pcheck" data-k="' + esc(cmKey(r.it.slot, kind)) + '">Check a new roll</button></div></div></li>').join('') + '</ol>';
+      else h += '<p class="note">' + (R.items.length ? 'Nothing here is worth a ' + (cur === 'cube' ? 'cube' : 'bonus cube') + ' now.' : 'Upload your items\' Potential Options and this lists which to cube, in order.') + '</p>';
+      const ok = R.items.filter(it => it.kind === kind && !list.some(r => r.it === it)).map(it => it.slot);
+      if (ok.length) h += '<p class="note" style="margin-top:8px">Leave as they are: ' + esc(ok.join(', ')) + '.</p>';
+      h += '<h3 class="planh">Check a roll</h3><div id="ckSlot"></div>';
+    } else {
+      const rows = R.rows.filter(x => CAT[x.id] === cur);
+      h += rows.length ? '<ol class="plist">' + rows.map((x, n) => row(x, n)).join('') + '</ol>' : '<p class="note">Nothing to do here now.</p>';
+    }
+    const host = $('ckHost'); if (host && el.contains(host)) $('cubeCard').appendChild(host);
     el.innerHTML = h;
+    if ($('ckSlot') && host) $('ckSlot').appendChild(host);
+    el.querySelectorAll('.ptab').forEach(b => b.addEventListener('click', () => { G.planTab = b.dataset.t; persist(); svPaint(); }));
+    el.querySelectorAll('.pcheck').forEach(b => b.addEventListener('click', () => cmOpen(b.dataset.k)));
     el.querySelectorAll('.svgo').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planGo(x.go()); }));
     el.querySelectorAll('.pdone').forEach(b => b.addEventListener('click', () => { const x = svRes.rows[+b.dataset.i]; if (x) planDone(x); }));
     el.querySelectorAll('.pundo').forEach(b => b.addEventListener('click', () => planUndo(+b.dataset.i)));
   }
   // the detail cards: one shown at a time, picked from a row of tiles
-  const TOOLS = [['cubeCard', 'Cubing', 'which item, when to stop'], ['sfCard', 'Star force', 'how far, and the risk'], ['scCard', 'Scrolls', 'what goes in each slot'], ['hpCard', 'Hero Power', 'what to lock and reroll'], ['jnCard', 'Hero\'s Journey', 'reroll or leave it'], ['coCard', 'Companions', 'which seven to take'], ['artCard', 'Artifacts', 'which to wear'], ['bsCard', 'Boss tickets', 'which boss, which piece'], ['itCard', 'New items', 'keep or dismantle'], ['cmpCard', 'Compare', 'is this better than that?']];
+  const TOOLS = [['sfCard', 'Star force', 'how far, and the risk'], ['scCard', 'Scrolls', 'what goes in each slot'], ['hpCard', 'Hero Power', 'what to lock and reroll'], ['jnCard', 'Hero\'s Journey', 'reroll or leave it'], ['coCard', 'Companions', 'which seven to take'], ['bsCard', 'Boss tickets', 'which boss, which piece']];
   function toolPaint() {
-    const cur = TOOLS.some(t => t[0] === G.tool) ? G.tool : 'cubeCard';
+    const cur = TOOLS.some(t => t[0] === G.tool) ? G.tool : TOOLS[0][0];
     TOOLS.forEach(t => { const c = $(t[0]); if (c) c.hidden = t[0] !== cur; });
     $('toolNav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
   }
@@ -4966,6 +5014,13 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // star force: the item's picture (left of its name) shows ★18 in its bottom-right corner, white digits with a dark rim on a
   // light tile. Keep the light areas that the dark rim closes in (the insides of the digits), drop everything that reaches the
   // edge of the crop, and Tesseract reads what is left as plain black digits.
+  // the item's own picture, cut from the screenshot: the square tile just left of the item name
+  function upIcon(c, nb) {
+    if (!nb) return null; const h = nb.h, cy = (nb.y0 + nb.y1) / 2, x = Math.max(0, nb.x0 - 5.85 * h), y = Math.max(0, cy - 2.5 * h), w = 4.85 * h;
+    if (x + w > c.width || y + w > c.height) return null;
+    const o = document.createElement('canvas'); o.width = o.height = 72; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, x, y, w, w, 0, 0, 72, 72);
+    return o.toDataURL('image/jpeg', 0.82);
+  }
   async function upStar(c, nb, rec) {
     if (!nb || !(nb.h > 4)) return null;
     const h = nb.h, x0 = Math.max(0, nb.x0 - 2.9 * h), x1 = Math.max(x0 + 4, nb.x0 - 0.6 * h), cy = (nb.y0 + nb.y1) / 2, y0 = cy + 0.55 * h, y1 = Math.min(c.height, cy + 2.7 * h);
@@ -5000,7 +5055,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       const pmax = pityMaxFor(rank, p.kind === 'bonus'), pityOk = p.pity != null && (!p.pityMax || p.pityMax === pmax || (UP_PITY[rank] || []).includes(p.pityMax));
       const sl = slot || 'Hat';
       const lines = [0, 1, 2].map(i => p.lines[i] ? upMatchLine(sl, rank, i, p.lines[i]) : { stat: null, value: null, sure: false });
-      UP.items.push({ name: it.name, star: r.star, slot: sl, slotSure: !!slot, kind: p.kind, rank, rankSure: RANKS.includes(p.rank), pity: p.pity != null && (!pmax || p.pity <= pmax) ? p.pity : 0, pitySure: rank === 'mystic' || pityOk, lines });
+      UP.items.push({ name: it.name, star: r.star, icon: r.icon, slot: sl, slotSure: !!slot, kind: p.kind, rank, rankSure: RANKS.includes(p.rank), pity: p.pity != null && (!pmax || p.pity <= pmax) ? p.pity : 0, pitySure: rank === 'mystic' || pityOk, lines });
     }
     void used;
   }
@@ -5013,7 +5068,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         const c = await upCanvas(f);
         const rec = async (img, rect) => (await w.recognize(img, rect ? { rectangle: rect } : {})).data;
         const r = await MMOCR.read(c, c.width, c.height, rec); UP.log.push(f.name + ': ' + r.kind);
-        if (r.kind === 'item') { const st = await upStar(c, r.item.nameBox, rec); r.star = st && st.conf >= 0.5 ? st.star : null; UP.log.push(f.name + ': star ' + (st ? st.star + ' (' + st.conf.toFixed(2) + ')' : '-')); const n0 = UP.items.length; upAddItem(r); let saved = 0; for (const u of UP.items.slice(n0)) if (invPut(u)) saved++; if (saved) { G.upAt = G.upAt || Date.now(); persist(); clearTimeout(UP.rt); UP.rt = setTimeout(() => { recompute(); }, 400); } }
+        if (r.kind === 'item') { const st = await upStar(c, r.item.nameBox, rec); r.star = st && st.conf >= 0.5 ? st.star : null; r.icon = st && st.conf >= 0.5 ? upIcon(c, r.item.nameBox) : null; UP.log.push(f.name + ': star ' + (st ? st.star + ' (' + st.conf.toFixed(2) + ')' : '-')); const n0 = UP.items.length; upAddItem(r); let saved = 0; for (const u of UP.items.slice(n0)) if (invPut(u)) saved++; if (saved) { G.upAt = G.upAt || Date.now(); persist(); clearTimeout(UP.rt); UP.rt = setTimeout(() => { recompute(); }, 400); } }
         else if (r.kind === 'journey') { const n = jnPut(r.journey); if (n) { (UP.jn = UP.jn || []).push(n); UP.log.push(f.name + ': journey ch ' + n.ch + ' ' + n.tiers.join(',')); } else UP.unknown = (UP.unknown || 0) + 1; }
         else if (r.kind === 'stats') for (const [k, v] of Object.entries(r.stats)) { const old = UP.stats[k]; if (!old || v.conf > old.conf) UP.stats[k] = Object.assign({}, v, { img: v.conf < UP_SURE ? upCrop(c, v.bbox) : null }); }
         else UP.unknown = (UP.unknown || 0) + 1;
@@ -5092,6 +5147,8 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   window.__mmUp = UP;
   function upInit() {
     $('svToggle').addEventListener('click', () => planOpen($('svBody').hidden)); planOpen(!!G.planOpen, true);
+    const fold = (btn, body, key, def) => { const set = o => { $(body).hidden = !o; $(btn).setAttribute('aria-expanded', o ? 'true' : 'false'); }; set(G[key] == null ? def : G[key]); $(btn).addEventListener('click', () => { G[key] = $(body).hidden; persist(); set(G[key]); }); };
+    fold('invToggle', 'invWrap', 'invOpen', true); fold('artToggle', 'artWrap', 'artOpen', false);
     const drop = $('upDrop'), inp = $('upFile');
     inp.addEventListener('change', () => { upFiles(inp.files); inp.value = ''; });
     drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
