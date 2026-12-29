@@ -594,8 +594,11 @@ button.link:active { transform: none; }
 .hero .mehead { margin-bottom: 10px; padding-bottom: 10px; }
 .hero .mehead .meav, .hero .mehead .mename { display: none; }
 .herogrid { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 20px; align-items: center; }
-.herostage { border-radius: 18px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 0 0 2px #c9c3b6, 0 8px 18px rgba(60, 40, 70, .22); }
-.herostage .stsky { height: 230px; }
+.herostage { display: flex; align-items: flex-end; justify-content: center; min-height: 200px; }
+.heropic { display: flex; align-items: flex-end; justify-content: center; }
+.heropic .fullspr { display: block; max-height: 230px; max-width: 100%; filter: drop-shadow(0 6px 6px rgba(40, 25, 50, .22)); }
+.heropic .fullhead { display: block; width: 180px; height: 180px; object-fit: contain; }
+.heropic svg { display: block; transform: scale(1.6); transform-origin: 50% 100%; }
 .heroinfo .hname { font-size: 32px; font-weight: 800; color: #3b2a4d; line-height: 1.1; }
 .heroinfo .hjob { font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .heroinfo .hcp { margin-top: 14px; max-width: 360px; }
@@ -623,13 +626,26 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .pnum { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #17717e; background: #e2f3f5; border: 2px solid #9fd3da; }
 .prow .svt { font-size: 16px; }
 .prow .note { margin-top: 3px; line-height: 1.5; }
+.hbadges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.hbadge { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid; }
+.hbadge.gold { background: #fff4d1; color: #8a5a00; border-color: #e5c25a; }
+.hbadge.silver { background: #f0f2f5; color: #4a5260; border-color: #c5cbd4; }
+.hbadge.blue { background: #e7f1fb; color: #1f5f99; border-color: #a9cbea; }
+.plantoggle { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 2px; background: none; border: 0; cursor: pointer; text-align: left; font: inherit; }
+.plantoggle .ptl { font-size: 22px; font-weight: 800; color: #1b6f7a; }
+.plantoggle .pts { flex: 1; color: #6b6358; font-size: 14px; }
+.plantoggle .ptc { font-size: 20px; color: #1b6f7a; transition: transform .2s; }
+.plantoggle[aria-expanded="true"] .ptc { transform: rotate(180deg); }
+#svBody { margin-top: 12px; }
 .minbest { margin: 10px 0 4px; display: grid; gap: 6px; }
 .minbest > div { padding: 8px 10px; border-radius: 10px; background: #f3f6fb; border: 1px solid #dfe6f1; }
 .mbk { display: inline-block; min-width: 72px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3a6ea5; }
 .mbk.best { color: #b07a10; }
+.mbk.own { color: #a0388a; }
 .answer .minbest > div { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #fff; }
 .answer .mbk { color: #8fc3ff; }
 .answer .mbk.best { color: #f5c542; }
+.answer .mbk.own { color: #ff9ed8; }
 .answer .minbest .note { color: rgba(255,255,255,.65); }
 .planmiss { margin-top: 16px; padding: 14px; border-radius: 12px; background: #f6effc; border: 1px solid #d9c6ee; }
 .planmiss ul { margin: 6px 0 0 18px; padding: 0; }
@@ -721,8 +737,12 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     </details>
   </div>
 
+  <div class="card" id="invCard">
+    <h2>Your items</h2>
+    <div id="invBody"></div>
+  </div>
+
   <div class="card" id="upCard">
-    <div class="stepk">Step 1</div>
     <h2>Upload your screenshots</h2>
     <div id="upFresh">
       <p class="note" style="margin-top:6px">A few screens from the game, once. The page reads the numbers on your own device (nothing is sent anywhere), you check the few it is unsure about, and from then on it works everything out for you.</p>
@@ -740,14 +760,8 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
   </div>
 
   <div class="card" id="svCard">
-    <div class="stepk">Step 2</div>
-    <h2>Your upgrade plan</h2>
-    <div id="svBody"></div>
-  </div>
-
-  <div class="card" id="invCard">
-    <h2>Your items</h2>
-    <div id="invBody"></div>
+    <button type="button" class="plantoggle" id="svToggle" aria-expanded="false"><span class="ptl">My plan</span><span class="pts" id="svSum">what to upgrade, in order</span><span class="ptc">▾</span></button>
+    <div id="svBody" hidden></div>
   </div>
 
   <div class="card" id="preCard">
@@ -3528,10 +3542,22 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   const canon = id => id.replace(/^(Min|Max) Damage Multiplier %/, 'Min/Max Damage Multiplier %');
   const poolsFor = (slot, rank) => EQUIP.pools(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, mainName);
   // the best three lines this slot can roll at this rank, for this character (both hunting and bosses)
-  const bestRoll = (slot, rank) => EQUIP.ceiling(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value);
+  // the line only this item can roll (Defense Penetration on the Shoulder, Final Damage on the Bottom…): other items can give
+  // crit rate or damage, but not this, so it leads the best roll and any roll with it is worth keeping
+  const exclusive = (slot, rank) => { const sig = EQUIP.SIGNATURE[VALUER.slotKey(slot)]; if (!sig || !sig.top || sig.top[rank] == null) return null;
+    const P = poolsFor(slot, rank); let miss = 1;
+    for (const pos of ['line1', 'line2', 'line3']) { const L = P[pos] || P.line1, tw = L.reduce((t, e) => t + (e.weight || 0), 0), sw = L.filter(e => e.signature).reduce((t, e) => t + (e.weight || 0), 0); if (tw > 0) miss *= 1 - sw / tw; }
+    return { stat: sig.stat, top: sig.top[rank], p: 1 - miss }; };
+  // the best three lines this slot can roll at this rank: its own line first, then the best two others for this character
+  const bestRoll = (slot, rank) => { const c = EQUIP.ceiling(DATA.cube, rank, EQUIP.SIGNATURE[VALUER.slotKey(slot)] || null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value), x = exclusive(slot, rank);
+    if (!x) return c; const o = EQUIP.ceiling(DATA.cube, rank, null, V.vMix, mainName, char.level, ctx).lines.map(e => e.stat + ' ' + e.value); return [x.stat + ' ' + x.top].concat(o.slice(0, 2)); };
   // "minimum" = the weakest roll that already beats the lines you have (stop there), "best" = the top roll at this rank
-  const minBest = (s, slot, rank) => { const w = ((s && s.weakest && s.weakest[0]) || []).filter(id => id !== '*'); let b = []; try { b = bestRoll(slot, rank); } catch (e) {}
-    return (w.length || b.length) ? '<div class="minbest">' + (w.length ? '<div><span class="mbk">Minimum</span> stop at <b>' + esc(w.map(fmtLine).join(' + ')) + '</b> or better</div>' : '') + (b.length ? '<div><span class="mbk best">Best</span> <b>' + esc(b.map(fmtLine).join(' + ')) + '</b> <span class="note">(the top roll at ' + esc(rank) + ')</span></div>' : '') + '</div>' : ''; };
+  const minBest = (s, slot, rank, lines) => { const w = ((s && s.weakest && s.weakest[0]) || []).filter(id => id !== '*'); let b = [], x = null; try { b = bestRoll(slot, rank); x = exclusive(slot, rank); } catch (e) {}
+    const has = x && (lines || []).some(l => l.stat === x.stat), xs = x ? x.stat.replace(/ %$/, '') : '';
+    return (w.length || b.length) ? '<div class="minbest">' +
+      (x ? '<div><span class="mbk own">Only here</span> <b>' + esc(xs) + '</b>: no other item can roll it, so ' + (has ? 'yours is worth keeping: tick “Remember Current Option” on it.' : 'stop the moment it shows up, whatever the other lines. About ' + (x.p >= 0.5 ? 'every other cube' : '1 cube in ' + Math.max(2, Math.round(1 / x.p))) + ' shows it.') + '</div>' : '') +
+      (w.length ? '<div><span class="mbk">Minimum</span> ' + (x && !has ? 'without ' + esc(xs) + ', ' : '') + 'stop at <b>' + esc(w.map(fmtLine).join(' + ')) + '</b> or better</div>' : '') +
+      (b.length ? '<div><span class="mbk best">Best</span> <b>' + esc(b.map(fmtLine).join(' + ')) + '</b> <span class="note">(the top roll at ' + esc(rank) + ')</span></div>' : '') + '</div>' : ''; };
   function cubeGeneral() {
     const slot = $('cSlot').value, rank = $('cRank').value, P = poolsFor(slot, rank);
     const seen = {}; for (const pos of ['line1', 'line2', 'line3']) for (const e of P[pos]) { const id = e.stat + ' ' + e.value; if (seen[id]) continue; seen[id] = { stat: e.stat, value: e.value, key: EQUIP.keyFor(e.stat, mainName), sig: !!e.signature }; }
@@ -3609,7 +3635,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     if ((s.p < 0.003 || s.ev < 0.005) && !upGood) { verdict = 'Keep it'; how = 'These lines are already close to the best this slot can give for both breakthrough and bosses — ' + (s.p < 1e-4 ? 'no roll would be better' : 'only ' + oneIn(s.p) + ' would be better') + (up && up.gain < 0.2 ? ', and a rank-up would reroll them for worse' : '') + '.'; }
     else { verdict = 'Cube it again'; how = (s.p >= 1e-4 ? 'Better lines are within reach — stop when you see one of the rolls below.' : 'The lines themselves are hard to beat; this is for the rank-up.') + (upGood && (s.p < 0.003 || s.ev < 0.005) ? ' Mostly for the rank-up.' : ''); }
     $('ckAns').innerHTML = '<div class="k">' + esc(slot) + (bonus ? ' · bonus potential' : '') + ' · ' + rank + ' · ' + esc(lines.map(l => fmtLine(l.stat + ' ' + l.value)).join(' · ')) + '</div><div class="what">' + esc(verdict) + '</div><div class="how">' + esc(how) + '</div>' + capNote(lines) +
-      minBest(s.p >= 1e-4 ? s : null, slot, rank) +
+      minBest(s.p >= 1e-4 ? s : null, slot, rank, lines) +
       (s.p >= 1e-4 ? '<div class="need">' + does(s.p, 'helps', 'help') + ' · ' + needText(s.p) + '</div>' : '') +
       (up ? '<div class="how">' + esc(upText(s, bonus)) + '</div>' : '') +
       '<div class="aim">' + (s.p >= 1e-4 ? keepHtml(s) : whyHtml(lines.map(l => l.stat + ' ' + l.value), s, true)) + (up ? '' : (pl != null ? 'Rank-up for sure in ' + cubesWord(pl) + '.' : '')) + '</div>';
@@ -3699,7 +3725,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     el.innerHTML = '<div class="k">' + k + ' · safe for breakthrough and bosses</div><div class="what">' + esc(best.it.slot) + ' <span class="note" style="font-size:14px">' + (bonus ? 'bonus potential · ' : '') + esc(best.it.rank) + '</span></div>' +
       '<div class="how">' + esc(why_) + '</div>' +
       '<div class="how"><span class="note">Its lines now:</span> ' + best.it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ') + '</div>' +
-      minBest(s.p >= 1e-4 ? s : null, best.it.slot, best.it.rank) +
+      minBest(s.p >= 1e-4 ? s : null, best.it.slot, best.it.rank, best.it.lines) +
       (s.p >= 1e-4 ? '<div class="need">' + does(s.p, 'helps', 'help') + ' · ' + needText(s.p) + '</div>' : '') +
       (s.up ? '<div class="how">' + esc(upText(s, bonus)) + '</div>' : '') +
       '<div class="aim">' + (s.p >= 1e-4 ? keepHtml(s).replace('<details class="keep" open>', '<details class="keep">') : '') + (go.length > 1 ? '<div style="margin-top:6px">After that: ' + esc(go.slice(1, 5).map(r => r.it.slot).join(', then ')) + '.</div>' : '') + '</div>';
@@ -4395,7 +4421,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]), n: G.inv.filter(x => x.slot === sl).length }));
     const have = worn.filter(w => w.e).map(w => Object.assign(w, { sc: invScore(w.e) }));
     $('invCard').hidden = false;
-    if (!have.length) { el.innerHTML = '<p class="note" style="margin-top:6px">Upload the Potential Options screen of each item in Step 1 and it is saved here straight away: every item you own, spares too. Then this card shows your weakest item, where there is most to gain, and the best of your items for every mode below.</p>'; return; }
+    if (!have.length) { el.innerHTML = '<p class="note" style="margin-top:6px">Upload the Potential Options screen of each item below and it is saved here straight away: every item you own, spares too. Then this card shows your weakest item, where there is most to gain, and the best of your items for every mode below.</p>'; return; }
     const weak = have.slice().sort((a, b) => a.sc.q - b.sc.q)[0], room = have.slice().sort((a, b) => b.sc.room - a.sc.room)[0];
     const pct = x => Math.round(x * 100) + '%', dmg = x => '+' + (Math.round(x * 10) / 10) + '% damage';
     let h = '<div class="invtop"><div class="invk weak"><div class="k">weakest item</div><div class="v">' + esc(weak.e.name || weak.sl) + '</div><div class="s">' + esc(weak.sl) + ' · its lines are ' + pct(weak.sc.q) + ' of the best roll it could have</div></div>' +
@@ -4409,7 +4435,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         pot('regular', 'Potential') + pot('bonus', 'Bonus') +
         '<div class="ia">' + (others.length > 1 ? '<select class="invwear" data-sl="' + esc(w.sl) + '">' + others.map(x => '<option value="' + esc(x.id) + '"' + (x.id === w.e.id ? ' selected' : '') + '>Wearing: ' + esc(x.name || x.slot) + '</option>').join('') + '</select>' : '') +
         '<button class="link invedit" data-id="' + esc(w.e.id) + '">change</button><button class="link invdel" data-id="' + esc(w.e.id) + '">remove</button></div></div>';
-    }).join('') + '</div>' + (miss.length ? '<p class="note" style="margin-top:10px"><b>Not uploaded yet:</b> ' + esc(miss.join(', ')) + '. Add them in Step 1 (spares too) and they are compared here and used in your setups.</p>' : '') +
+    }).join('') + '</div>' + (miss.length ? '<p class="note" style="margin-top:10px"><b>Not uploaded yet:</b> ' + esc(miss.join(', ')) + '. Upload them below (spares too) and they are compared here and used in your setups.</p>' : '') +
       '<p class="note" style="margin-top:6px">“Best roll” is the best three lines the item could roll at its rank, valued for your own character.</p>';
     el.innerHTML = h;
     el.querySelectorAll('.invwear').forEach(s => s.addEventListener('change', () => { G.wear[s.dataset.sl] = s.value; invSync(s.dataset.sl); persist(); recompute(); }));
@@ -4441,6 +4467,12 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const card = $(id); if (!card || !card.classList.contains('tool')) return card;
     G.tool = id; persist(); toolPaint(); return card;
   }
+  // the plan folds away under "My plan": items come first on the page
+  function planOpen(open, noScroll) {
+    const b = $('svToggle'), body = $('svBody'); if (!b) return;
+    G.planOpen = !!open; persist(); body.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !noScroll) $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function planGo(id) { const card = toolOpen(id) || $(id); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   function planCompute() {
     const st = G.stats || {}, items = Object.values(G.myCube.items || {}), rows = [];
@@ -4450,7 +4482,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     for (const it of items) { try { const r = cmScore(it); (it.kind === 'bonus' ? bon : reg).push(r); } catch (e) {} }
     const pick = list => list.filter(r => !r.keep).sort((a, b) => b.s.total - a.s.total);
     const R = pick(reg), B = pick(bon);
-    const stopAt = r => (r.s.must.length ? ' Keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”).' : '') + minBest(r.s, r.it.slot, r.it.rank);
+    const stopAt = r => (r.s.must.length ? ' Keep its ' + esc(r.s.must.map(fmtLine).join(' + ')) + ' (tick “Remember Current Option”).' : '') + minBest(r.s, r.it.slot, r.it.rank, r.it.lines);
     const lineTxt = it => it.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join(' · ');
     const itemGain = list => 1.5 * list.slice(0, 3).reduce((t, r) => t + r.s.total, 0);
     if (R[0]) rows.push({ id: 'icube', item: R[0].it, gain: itemGain(R), title: 'Cube your ' + R[0].it.slot, how: 'Of your items, a cube here is the most likely to pay off for both hunting and bosses' + (R[0].forUp ? ', mostly because it is close to its rank-up' : '') + '. Its lines now: ' + lineTxt(R[0].it) + '.' + stopAt(R[0]) + (R[1] ? ' Next: ' + esc(R.slice(1, 4).map(r => r.it.slot).join(', then ')) + '.' : ''), uses: 'cubes, mesos', go: () => { cmOpen(cmKey(R[0].it.slot, 'regular')); return 'cubeCard'; } });
@@ -4500,13 +4532,14 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       return;
     }
     const R = svRes = planCompute(), top = R.rows[0], rest = R.rows.slice(1);
+    $('svSum').textContent = top ? 'First: ' + top.title : 'what to upgrade, in order';
     const row = (x, i) => '<li class="prow"><div class="pnum">' + (i + 1) + '</div><div class="pmain"><div class="svt"><b>' + esc(x.title) + '</b> <span class="chip">' + svSize(x.gain) + '</span></div><div class="note">' + x.how + ' Uses ' + esc(x.uses) + '.</div><div class="pbtn"><button class="pdone" data-i="' + i + '">Done ✓</button><button class="link svgo" data-i="' + i + '">Show me how</button></div></div></li>';
     let h = '';
     if (top) h += '<div class="answer plantop"><div class="k">do this first · ' + svSize(top.gain) + ' gain</div><div class="what">' + esc(top.title) + '</div><div class="how">' + top.how + '</div><div class="aim">Uses ' + esc(top.uses) + '.</div><div class="pbtn" style="margin-top:12px"><button class="primary pdone" data-i="0">Done ✓</button><button class="svgo ghost" data-i="0">Show me how</button></div></div>';
     else h += '<div class="answer plantop"><div class="k">your plan</div><div class="what">Nothing big left to do</div><div class="how">' + (R.items.length ? 'Your potentials are close to the best they can be. Keep your cubes for new items.' : 'Upload your items\' Potential Options too, and the plan says which item to cube first.') + '</div></div>';
     if (rest.length) h += '<h3 class="planh">Then, in this order</h3><ol class="plist">' + rest.map((x, i) => row(x, i + 1)).join('') + '</ol>';
     const miss = planMissing(R);
-    if (miss.length) h += '<div class="planmiss"><h3 class="planh" style="margin-top:0">What is missing from your plan</h3><p class="note">Upload these in Step 1 and the plan adds them.</p><ul>' + miss.map(t => '<li>' + t + '</li>').join('') + '</ul></div>';
+    if (miss.length) h += '<div class="planmiss"><h3 class="planh" style="margin-top:0">What is missing from your plan</h3><p class="note">Upload these screenshots and the plan adds them.</p><ul>' + miss.map(t => '<li>' + t + '</li>').join('') + '</ul></div>';
     const log = G.planLog || [];
     if (log.length) h += '<details class="fold"><summary>Done lately (' + log.length + ')</summary><ul class="guide">' + log.map((e, i) => '<li>' + esc(e.t) + ' <button class="link pundo" data-i="' + i + '">undo</button></li>').join('') + '</ul></details>';
     if (R.later.length) h += '<details class="fold"><summary>Leave for now (' + R.later.length + ')</summary><ul class="guide">' + R.later.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></details>';
@@ -4535,14 +4568,15 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   // the page header: the member's full picture, name and combat power, and how far the plan has got
   function heroPaint() {
     const m = ROSTER.find(x => x.name === G.who), cp = stCP(), up = planHasUpload();
-    $('heroStage').innerHTML = '<div class="stsky hsky">' + ST_ISLAND + '<div class="who' + (m && (HALL_FULL.has(m.name) || HALL_AV[m.name]) ? ' full' : '') + '">' + hallFull(m ? m.name : 'guest', m ? m.job : G.job) + '</div></div>';
+    $('heroStage').innerHTML = '<div class="heropic">' + hallFull(m ? m.name : 'guest', m ? m.job : G.job) + '</div>';
     const R = svRes && svRes.rows && svRes.rows[0];
     const when = G.upAt ? new Date(G.upAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
     $('heroInfo').innerHTML = '<div class="hname">' + esc(m ? m.name : 'Your character') + '</div><div class="hjob">' + esc(m ? m.jobName + ' · Lv.' + m.level : MM.CLASS_LABEL(G.job)) + '</div>' +
+      heroBadges(m ? m.name : '') +
       '<div class="stcp hcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' +
       '<div class="hstat ' + (up ? 'ok' : 'todo') + '">' + (up ? '<b>Screenshots in' + (when ? ' (' + esc(when) + ')' : '') + '.</b> ' + (R ? 'Next up: ' + esc(R.title) + '.' : 'Your plan is below.') : '<b>Start here:</b> upload your screenshots below and get your plan.') + '</div>' +
-      '<div class="row hbtns"><button class="primary" id="heroGo">' + (up ? 'See my plan' : 'Upload screenshots') + '</button></div>';
-    $('heroGo').addEventListener('click', () => { if (up) $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); else { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); } });
+      '<div class="row hbtns"><button class="primary" id="heroGo">' + (up ? 'My plan' : 'Upload screenshots') + '</button></div>';
+    $('heroGo').addEventListener('click', () => { if (up) planOpen(true); else { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); } });
   }
   // Step 1 once the screenshots are in: a short line instead of the instructions
   function upState() {
@@ -4671,6 +4705,21 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
         + '<div class="recbars">' + [['13–20 Dec', g1], ['20–27 Dec', g2]].map(x => '<div class="recbar"><span>' + x[0] + '</span><i style="width:' + (x[1] != null ? Math.max(3, Math.round(Math.max(x[1], 0) / mx * 100)) : 0) + '%"></i><b>' + (x[1] != null ? '+' + x[1] + '%' : 'new') + '</b></div>').join('') + '</div></div>';
     }
     $('recBody').innerHTML = h; card.hidden = !h;
+  }
+  // titles a member has earned, from the guild record (Verliefd is left out, as on the podiums)
+  function heroBadges(name) {
+    if (!name || name === 'Verliefd' || !GUILD_REC[name]) return '';
+    const names = Object.keys(GUILD_REC).filter(k => k !== 'Verliefd'), out = [], r = GUILD_REC[name];
+    const rankBy = f => names.filter(k => f(GUILD_REC[k]) != null).sort((a, b) => f(GUILD_REC[b]) - f(GUILD_REC[a]));
+    const tot = rankBy(x => x.tot), tp = tot.indexOf(name) + 1;
+    if (tp === 1) out.push(['gold', '👑 Top contributor of the guild']); else if (tp && tp <= 3) out.push(['silver', 'Top 3 contributor of the guild']);
+    const weeks = REC_WEEKS.map((w, i) => rankBy(x => x.g ? x.g[i] : null)[0]), run = weeks.filter(n => n === name).length;
+    if (run === REC_WEEKS.length) out.push(['gold', 'Top contributor every week since ' + REC_WEEKS[0]]);
+    else if (weeks[weeks.length - 1] === name) out.push(['gold', 'Top contributor this week']);
+    const up = w => w && w[1] != null && w[2] != null ? w[2] / w[1] - 1 : null;
+    if (rankBy(x => up(x.w))[0] === name) out.push(['blue', 'Biggest combat power gain this week']);
+    if (rankBy(x => x.w ? x.w[2] : null)[0] === name) out.push(['blue', 'Highest combat power in the guild']);
+    return out.length ? '<div class="hbadges">' + out.map(b => '<span class="hbadge ' + b[0] + '">' + esc(b[1]) + '</span>').join('') + '</div>' : '';
   }
   function podPaint() {
     const fmt = n => Number(n).toLocaleString('en-GB'), up = w => w[1] == null || w[2] == null ? null : Math.round((w[2] / w[1] - 1) * 1000) / 10;
@@ -4864,7 +4913,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       + '<div class="stbody"><div class="stcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' + ST_TOP.map(d => row(d)).join('') + '</div>';
     $('stSide').innerHTML = '<h3>Which stats are good</h3>' + stDetail(sel, vals)
       + '<div class="stlegend">' + ['best', 'great', 'good', 'some', 'skip'].map(r => '<span class="rt ' + r + '">' + ST_RATE[r] + '</span><span>' + { best: 'top of the list: take it whenever you can', great: 'strong in the presets shown', good: 'useful, but not worth chasing over the ones above', some: 'only for the content named', skip: 'adds no damage; never spend on it' }[r] + '</span>').join('') + '</div>'
-      + '<p class="note" style="margin-top:10px">' + (guessed ? 'Numbers with ~ are our guess from your combat power. Upload your stat screenshots in Step 1 to make them exact. ' : '') + 'The game only updates your highest CP when you put on your best gear set.</p>';
+      + '<p class="note" style="margin-top:10px">' + (guessed ? 'Numbers with ~ are our guess from your combat power. Upload your stat screenshots to make them exact. ' : '') + 'The game only updates your highest CP when you put on your best gear set.</p>';
     $('stMoreList').innerHTML = ST_MORE.map(d => row(d, true)).join('');
     card.querySelectorAll('.strow').forEach(r => { const go = e => { if (e.target.closest('.ptag')) return; G.stSel = r.dataset.k; persist(); statPaint(); if (!r.closest('.stmore') && window.innerWidth < 760) $('stSide').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
     card.querySelectorAll('.ptag').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const t = ST_PRE[b.dataset.p]; if (!t[1]) return; G.pre = G.pre || { c: 'chapter', s: {} }; G.pre.c = t[1]; if (t[2]) G.pre.s[t[1]] = t[2]; persist(); prePaint(); $('preCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
@@ -5029,7 +5078,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     UP.stats = {}; UP.items = []; UP.total = UP.done = UP.unknown = 0; $('upStat').hidden = true; $('upReview').innerHTML = '';
     UP.edit = null; cmCache = {}; renderAdjust(); whoNote(); recompute(); statPaint();
     toast('Saved' + (n ? ': ' + n + ' item potential' + (n === 1 ? '' : 's') : ''));
-    $('svCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('invCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   // ----- the plan: one thing first, then the rest, all from what was uploaded -----
@@ -5041,6 +5090,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   }
   window.__mmUp = UP;
   function upInit() {
+    $('svToggle').addEventListener('click', () => planOpen($('svBody').hidden)); planOpen(!!G.planOpen, true);
     const drop = $('upDrop'), inp = $('upFile');
     inp.addEventListener('change', () => { upFiles(inp.files); inp.value = ''; });
     drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
