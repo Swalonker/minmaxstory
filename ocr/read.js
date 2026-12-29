@@ -6,7 +6,7 @@
  *   - the character Stats screen (any part of it: label on the left, value on the right)
  *   - Enhance Equipment Slot -> Potential Options (item name, potential and bonus potential: rank, cube counter, three lines)
  *
- * read(img, W, H, rec) -> { kind: 'stats' | 'item' | 'unknown', stats, item }
+ * read(img, W, H, rec) -> { kind: 'stats' | 'item' | 'journey' | 'unknown', stats, item, journey }
  *   rec(img, rect?) must resolve to Tesseract's result.data (lines with text, confidence and bbox).
  */
 (function (root, factory) {
@@ -221,21 +221,53 @@
       if (got.length) pots.unshift({ kind: 'regular', rank, pity: pity ? +pity[1].replace(/,/g, '') : null, pityMax: pity ? +pity[2].replace(/,/g, '') : null, lines: got, rankGuess: !rl });
     }
     // the item name: the line with a slot word, nearest the top of the item panel
-    let name = null, slot = null;
+    let name = null, slot = null, nameBox = null;
     for (const l of lines.slice().sort((a, b) => a.bbox.y0 - b.bbox.y0)) {
       const t = l.text.replace(/[^A-Za-z' +-]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (/enhance|equipment slot|potential|option|scroll|star force|reconfigure|current|select/i.test(t)) continue;
-      const s = slotOf(t); if (s) { const ws = t.split(' '); while (ws.length > 2 && (ws[0].length <= 2 || /^[a-z]/.test(ws[0]))) ws.shift(); name = ws.join(' '); slot = s; break; }
+      const s = slotOf(t); if (s) { const ws = t.split(' '); while (ws.length > 2 && (ws[0].length <= 2 || /^[a-z]/.test(ws[0]))) ws.shift(); name = ws.join(' '); slot = s;
+        // where the name starts: the item's picture sits just left of it, with its star force (★18) in the picture's corner
+        // the name's own words share one height and baseline; the picture's junk in front of them does not
+        const wd = (l.words || []).filter(w => /[A-Za-z]{2,}/.test(w.text)), tail = wd.slice(-2);
+        if (tail.length) {
+          const hh = tail.map(w => w.bbox.y1 - w.bbox.y0).sort((a, b) => a - b)[0], cy = (tail[0].bbox.y0 + tail[0].bbox.y1) / 2;
+          let i = wd.length - 1; while (i > 0) { const w = wd[i - 1], h2 = w.bbox.y1 - w.bbox.y0, c2 = (w.bbox.y0 + w.bbox.y1) / 2; if (Math.abs(h2 - hh) > hh * 0.4 || Math.abs(c2 - cy) > hh * 0.4) break; i--; }
+          nameBox = { x0: wd[i].bbox.x0, y0: cy - hh / 2, y1: cy + hh / 2, h: hh };
+        }
+        break; }
     }
-    return { name, slot, pots };
+    return { name, slot, pots, nameBox };
   }
 
+  // Hero's Journey: the node picked on the right ("Chapter 33") and the numbers of its three Inventory Effect lines, top to bottom
+  // (Attack, Max HP, then the chapter's own line). The page works out each line's rank from its number, so the coloured rank
+  // pills (often unreadable) are not needed.
+  async function readJourney(data, W, H, img, rec) {
+    const words = (data.words || []).filter(w => w.text);
+    const inv = words.find((w, i) => /^inventory$/i.test(w.text.replace(/[^A-Za-z]/g, '')) && words[i + 1] && /^effect/i.test(words[i + 1].text.replace(/[^A-Za-z]/g, '')));
+    if (!inv) return null;
+    const h = Math.max(10, inv.bbox.y1 - inv.bbox.y0), px = inv.bbox.x0 - 0.03 * W;
+    let chapter = null;
+    for (let i = 0; i < words.length; i++) { const w = words[i]; if (w.bbox.x0 < px || w.bbox.y1 > inv.bbox.y0 || !/^chapter$/i.test(w.text.replace(/[^A-Za-z]/g, ''))) continue; const n = words.slice(i + 1, i + 3).map(x => /^(\d{1,3})$/.exec(fixNum(x.text).replace(/[^\d]/g, ''))).find(Boolean); if (n) { chapter = +n[1]; break; } }
+    const sp = words.find(w => w.bbox.x0 >= px && w.bbox.y0 > inv.bbox.y1 && /^special$/i.test(w.text.replace(/[^A-Za-z]/g, '')));
+    const top = inv.bbox.y1 + h * 0.3, bottom = sp ? sp.bbox.y0 - h * 0.3 : inv.bbox.y1 + h * 7;
+    const vx = inv.bbox.x0 + 0.17 * W, rect = { left: Math.round(vx), top: Math.round(top), width: Math.round(Math.min(W * 0.99, inv.bbox.x0 + 0.33 * W) - vx), height: Math.round(bottom - top) };   // the numbers' column only
+    const sub = await rec(img, rect), out = [];
+    for (const l of (sub.lines || [])) {
+      const t = fixNum(l.text).replace(/[^\w\s.,%]+/g, ' ').trim(), m = /(\d[\d,]*\.?\d*)\s*(%?)/.exec(t); if (!m) continue;
+      const label = t.slice(0, m.index).replace(/[^A-Za-z' ]/g, ' ').replace(/\s+/g, ' ').trim();
+      out.push({ value: +m[1].replace(/,/g, ''), pct: !!m[2], label, rank: rankWord(t), conf: (l.confidence || 0) / 100 });
+      if (out.length === 3) break;
+    }
+    return chapter && out.length === 3 ? { chapter, lines: out } : null;
+  }
   async function read(img, W, H, rec) {
     const data = await rec(img);
     const lines = data.lines || [];
     const all = lines.map(l => l.text).join('\n');
     const isItem = /potential/i.test(all) && lines.some(l => rankWord(l.text) && /\d+\s*\/\s*\d+/.test(fixNum(l.text)));
     if (isItem) { const item = await readItem(data, W, H, img, rec); if (item.pots.length) return { kind: 'item', item, stats: {} }; }
+    if (/journey/i.test(all) && /inventory effect/i.test(all)) { const jn = await readJourney(data, W, H, img, rec); if (jn) return { kind: 'journey', journey: jn, stats: {} }; }
     const stats = readStats(lines);
     if (Object.keys(stats).length >= 2) return { kind: 'stats', stats };
     return { kind: 'unknown', stats };
