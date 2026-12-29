@@ -188,7 +188,8 @@
     const words = [].concat(...lines.map(l => l.words || []));
     const bonusW = words.find(w => sim(w.text, 'bonus') >= 0.8 && (!col.length || w.bbox.x1 < col[0].bbox.x0));
     const regW = bonusW ? words.filter(w => sim(w.text, 'potential') >= 0.8 && Math.abs(w.bbox.x0 - bonusW.bbox.x0) < (bonusW.bbox.y1 - bonusW.bbox.y0) * 4 && w.bbox.y1 < bonusW.bbox.y0).sort((a, b) => b.bbox.y0 - a.bbox.y0)[0] : null;
-    const kindOf = a => bonusW && a.bbox.y0 > bonusW.bbox.y0 - (bonusW.bbox.y1 - bonusW.bbox.y0) * 4 ? 'bonus' : 'regular';
+    // the bonus box is always the lower one, so with two boxes and the word "Bonus" unread, the second is the bonus
+    const kindOf = a => bonusW ? (a.bbox.y0 > bonusW.bbox.y0 - (bonusW.bbox.y1 - bonusW.bbox.y0) * 4 ? 'bonus' : 'regular') : (col.length === 2 && a === col[1] ? 'bonus' : 'regular');
     const pots = [];
     const pityEndOf = a => { const ref = a.wordsAfter && a.wordsAfter.length ? a : col.find(c => c.wordsAfter.length); return ref ? Math.max(...ref.wordsAfter.map(w => w.bbox.x1)) : a.bbox.x1 + W * 0.3; };
     async function box(left, top, right, bottom, h) {
@@ -265,7 +266,8 @@
     const data = await rec(img);
     const lines = data.lines || [];
     const all = lines.map(l => l.text).join('\n');
-    const isItem = /potential/i.test(all) && lines.some(l => rankWord(l.text) && /\d+\s*\/\s*\d+/.test(fixNum(l.text)));
+    // a rank with its cube counter ("Unique 25/333"), or, for Mystic (no counter), the screen's own titles
+    const isItem = /potential/i.test(all) && lines.some(l => rankWord(l.text) && /\d+\s*\/\s*\d+/.test(fixNum(l.text)) || rankWord(l.text) === 'mystic' && /enhance equipment|potential options|reconfigure/i.test(all));
     if (isItem) { const item = await readItem(data, W, H, img, rec); if (item.pots.length) return { kind: 'item', item, stats: {} }; }
     if (/journey/i.test(all) && /inventory effect/i.test(all)) { const jn = await readJourney(data, W, H, img, rec); if (jn) return { kind: 'journey', journey: jn, stats: {} }; }
     const stats = readStats(lines);
