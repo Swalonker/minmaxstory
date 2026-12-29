@@ -4939,7 +4939,8 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const sc = bmp.width < 1000 ? 2 : bmp.width < 1600 ? 1.5 : 1;
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
     const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height);
-    if (sc > 1) { const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = y; } g.putImageData(im, 0, 0); }
+    // grey only small crops: on a whole screen the colour carries the rank (Mystic's pink word fades to nothing in grey)
+    if (sc > 1 && bmp.width < 1000) { const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) { const y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; d[i] = d[i + 1] = d[i + 2] = y; } g.putImageData(im, 0, 0); }
     return c;
   }
   function upCrop(c, b) {
