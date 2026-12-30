@@ -6,7 +6,7 @@
  *   - the character Stats screen (any part of it: label on the left, value on the right)
  *   - Enhance Equipment Slot -> Potential Options (item name, potential and bonus potential: rank, cube counter, three lines)
  *
- * read(img, W, H, rec) -> { kind: 'stats' | 'item' | 'journey' | 'unknown', stats, item, journey }
+ * read(img, W, H, rec) -> { kind: 'stats' | 'item' | 'journey' | 'scroll' | 'info' | 'unknown', stats, item, journey, scroll, info }
  *   rec(img, rect?) must resolve to Tesseract's result.data (lines with text, confidence and bbox).
  */
 (function (root, factory) {
@@ -165,6 +165,25 @@
     return out;
   }
 
+
+  // the item's own On-Equip lines (Attack, Max HP, Accuracy, then its own lines such as "4th Job Skill Lv."): a label line, then its number
+  function baseLines(lines) {
+    const out = []; let label = null;
+    for (const l of lines) {
+      const t = String(l.text || '').replace(/[|\[\]{}]/g, ' ').replace(/^[^A-Za-z0-9]+/, '').replace(/\s+/g, ' ').trim(); if (!t) continue;
+      if (/^(current|next|sub|sus|on-?equip effect)\b/i.test(t)) { label = null; continue; }
+      const words = (t.match(/[A-Za-z]{2,}/g) || []).length;
+      // "Attack 27,845" on one line (the item info window)
+      const inl = /^(.*[A-Za-z.])\s+([\dOoIl][\d,OoIl]*(?:\.[\dOoIl]+)?)\s*(%?)(?:\s+[-+]?\d[\d,.]*%?)?$/.exec(t);
+      if (inl && words >= 1 && /^[A-Za-z0-9]/.test(inl[1])) { out.push({ label: inl[1].trim(), value: twin(fixNum(inl[2])), unit: inl[3] || '' }); label = null; continue; }
+      if (words >= 1 && !/^\d[\d,.]*%?(\s|\(|$)/.test(t)) { label = t.replace(/[^A-Za-z0-9 .'+-]+$/, '').trim(); continue; }
+      const num = /^(\d[\d,]*(?:\.\d+)?)\s*(%?)/.exec(fixNum(t));
+      if (label && num) { out.push({ label, value: +num[1].replace(/,/g, ''), unit: num[2] || '' }); label = null; }
+    }
+    return out.filter(x => isFinite(x.value) && x.label.length >= 2);
+    // a new line on a compared item shows its number twice ("8,131 8,131"), and OCR can glue the two together
+    function twin(v) { const d = v.replace(/,/g, ''); if (/,/.test(v) && d.length % 2 === 0 && d.length >= 6 && d.slice(0, d.length / 2) === d.slice(d.length / 2)) return +d.slice(0, d.length / 2); return +d; }
+  }
   async function readItem(data, W, H, img, rec) {
     const lines = data.lines || [];
     // the rank words that head a potential box: "Unique 25/333", "Epic 8/150"
@@ -237,7 +256,14 @@
         }
         break; }
     }
-    return { name, slot, pots, nameBox };
+    // the On-Equip lines stand in the panel left of the potential boxes, under the "Option / Scroll" tabs
+    let base = [];
+    if (col.length) {
+      const a = col[0], D = col.length === 2 ? col[1].bbox.y0 - a.bbox.y0 : (a.bbox.y1 - a.bbox.y0) * 12.6;
+      const left = Math.max(0, Math.round(a.bbox.x0 - 3.3 * D)), right = Math.max(0, Math.round(a.bbox.x0 - 0.9 * D)), top = Math.max(0, Math.round(a.bbox.y0 + 0.33 * D));
+      if (right - left > 40 && H - top > 40) { try { const sub = await rec(img, { left, top, width: right - left, height: H - top }); base = baseLines(sub.lines || []); } catch (e) { base = []; } }
+    }
+    return { name, slot, pots, nameBox, base };
   }
 
   // Hero's Journey: the node picked on the right ("Chapter 33") and the numbers of its three Inventory Effect lines, top to bottom
@@ -262,6 +288,59 @@
     }
     return chapter && out.length === 3 ? { chapter, lines: out } : null;
   }
+
+  // the item info window ("On-Equip Effect"), alone or two side by side when the game compares an item with the worn one
+  async function readInfo(data, W, H, img, rec) {
+    const words = [].concat(...(data.lines || []).map(l => l.words || []));
+    const heads = words.filter(w => /^on-?equip/i.test(w.text.replace(/[^A-Za-z-]/g, ''))).sort((a, b) => a.bbox.x0 - b.bbox.x0);
+    const items = [];
+    for (let i = 0; i < heads.length; i++) {
+      const hd = heads[i], h = Math.max(8, hd.bbox.y1 - hd.bbox.y0);
+      const left = Math.max(0, Math.round(hd.bbox.x0 - h)), right = i + 1 < heads.length ? Math.round(heads[i + 1].bbox.x0 - h) : W;
+      if (right - left < h * 6) continue;
+      const sub = await rec(img, { left, top: 0, width: right - left, height: H }); const ls = sub.lines || [];
+      const ix = ls.findIndex(l => /on-?equip/i.test(l.text)); if (ix < 0) continue;
+      const top = ls.slice(0, ix), it = { name: null, slot: null, rarity: null, tier: null, level: null, equipped: false, base: [] };
+      for (const l of top) {
+        const t = l.text.replace(/\s+/g, ' ').trim();
+        const rr = /(legendary\s*\+|legendary|mythic|epic|unique|rare|normal)\s*\+?\s+([A-Za-z ]+)/i.exec(t);
+        if (rr && slotOf(rr[2])) { { const rw = (l.words || []).find(w => /legendary|mythic|epic|unique|rare|normal/i.test(w.text)) || l; it.box = { x0: rw.bbox.x0, y0: rw.bbox.y0, y1: rw.bbox.y1, h: rw.bbox.y1 - rw.bbox.y0 }; } it.rarity = rr[1].replace(/\s+/g, '').toLowerCase() + (/\+/.test(t.slice(rr.index, rr.index + rr[1].length + 3)) && !/\+/.test(rr[1]) ? '+' : ''); if (!it.slot) it.slot = slotOf(rr[2]); if (/equipped/i.test(t)) it.equipped = true; continue; }
+        if (/equipped/i.test(t)) it.equipped = true;
+        const tm = /(?:^|[^A-Za-z])T\s?([1-4])(?![\d.])/.exec(t); if (tm && it.tier == null) it.tier = +tm[1];
+        const lv = /Lv\.?\s*(\d{2,3})/i.exec(fixNum(t)); if (lv) { it.level = +lv[1]; const lw = (l.words || []).filter(w => /lv/i.test(w.text)).pop(); if (lw) it.lvBox = { x0: lw.bbox.x0, y0: lw.bbox.y0, y1: lw.bbox.y1, h: lw.bbox.y1 - lw.bbox.y0 }; }
+        const s = slotOf(t); if (s && !it.name && !/legendary|epic|unique|rare|mythic/i.test(t)) { const ws = t.replace(/[^A-Za-z' +-]+/g, ' ').replace(/\s+/g, ' ').trim().split(' '); while (ws.length > 2 && (ws[0].length <= 2 || /^[a-z]/.test(ws[0]))) ws.shift(); it.name = ws.join(' '); it.slot = s; }
+      }
+      const rest = []; for (const l of ls.slice(ix + 1)) { if (/dismantle|^equip$|cp change/i.test(l.text.trim())) break; rest.push(l); }
+      if (!it.box && it.lvBox) it.box = it.lvBox; delete it.lvBox;
+      it.base = baseLines(rest);
+      if (it.slot && it.base.length) items.push(it);
+    }
+    return items.length ? { items } : null;
+  }
+
+  // the Scroll Record window: five scrolls a page (01-05, then 06-10), each with its stats, its chance and Success or Fail
+  async function readScroll(data, W, H, img, rec) {
+    const words = [].concat(...(data.lines || []).map(l => l.words || []));
+    const amp = words.filter(w => sim(w.text.replace(/[^A-Za-z]/g, ''), 'amplification') >= 0.75).sort((a, b) => a.bbox.y0 - b.bbox.y0);
+    if (amp.length < 2) return null;
+    const dmg = amp.map(a => words.filter(w => /^damage$/i.test(w.text.replace(/[^A-Za-z]/g, '')) && Math.abs(w.bbox.y0 - a.bbox.y0) < (a.bbox.y1 - a.bbox.y0) && w.bbox.x1 < a.bbox.x0).sort((x, y) => y.bbox.x0 - x.bbox.x0)[0]).filter(Boolean);
+    const xs = (dmg.length ? dmg : amp).map(w => w.bbox.x0).sort((a, b) => a - b), lx = xs[Math.floor(xs.length / 2)];
+    const ys = amp.map(a => a.bbox.y1), gaps = []; for (let i = 1; i < ys.length; i++) gaps.push(ys[i] - ys[i - 1]);
+    const pitch = Math.min(...gaps.map(g => g / Math.max(1, Math.round(g / Math.min(...gaps)))));
+    if (!(pitch > 20)) return null;
+    const bottoms = []; for (let i = 0; i < ys.length; i++) { if (i) { const n = Math.round((ys[i] - ys[i - 1]) / pitch); for (let k = 1; k < n; k++) bottoms.push(ys[i - 1] + k * pitch); } bottoms.push(ys[i]); }
+    const rows = [];
+    for (const b of bottoms.slice(0, 5)) {
+      const top = Math.max(0, Math.round(b - 0.88 * pitch)), hh = Math.min(H - top, Math.round(0.88 * pitch + 6));
+      const sl = Math.max(0, Math.round(lx - 8)), sr = Math.min(W, Math.round(lx + 2.95 * pitch)), rl = sr, rr = Math.min(W, Math.round(lx + 4.6 * pitch));
+      const a = await rec(img, { left: sl, top, width: sr - sl, height: hh });
+      const r = rr - rl > 20 ? await rec(img, { left: rl, top, width: rr - rl, height: hh }) : { text: '' };
+      const rt = fixNum(String(r.text || '')), pc = /(\d{1,3})\s*%/.exec(rt);
+      rows.push({ stats: baseLines(a.lines || []), chance: pc ? +pc[1] : null, ok: /succ/i.test(r.text || '') ? true : /fail/i.test(r.text || '') ? false : null });
+    }
+    return rows.length ? { rows, pitch, lx } : null;
+  }
+
   async function read(img, W, H, rec) {
     const data = await rec(img);
     const lines = data.lines || [];
@@ -269,6 +348,8 @@
     // a rank with its cube counter ("Unique 25/333"), or, for Mystic (no counter), the screen's own titles
     const isItem = /potential/i.test(all) && lines.some(l => rankWord(l.text) && /\d+\s*\/\s*\d+/.test(fixNum(l.text)) || rankWord(l.text) === 'mystic' && /enhance equipment|potential options|reconfigure/i.test(all));
     if (isItem) { const item = await readItem(data, W, H, img, rec); if (item.pots.length) return { kind: 'item', item, stats: {} }; }
+    if (/scroll\s*record/i.test(all) || /amplification/i.test(all) && !/potential/i.test(all) && !/on-?equip/i.test(all)) { const sc = await readScroll(data, W, H, img, rec); if (sc) return { kind: 'scroll', scroll: sc, stats: {} }; }
+    if (/on-?equip/i.test(all)) { const info = await readInfo(data, W, H, img, rec); if (info) return { kind: 'info', info, stats: {} }; }
     if (/journey/i.test(all) && /inventory effect/i.test(all)) { const jn = await readJourney(data, W, H, img, rec); if (jn) return { kind: 'journey', journey: jn, stats: {} }; }
     const stats = readStats(lines);
     if (Object.keys(stats).length >= 2) return { kind: 'stats', stats };
