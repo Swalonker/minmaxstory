@@ -142,7 +142,7 @@
     ['Earrings', /\b(earrings?)\b/i],
     ['Necklace', /\b(necklace|pendant|choker|amulet)\b/i],
     ['Ring', /\b(ring)\b/i],
-    ['Eye Accessory', /\b(eye|glasses|goggles|monocle|eyepatch)\b/i],
+    ['Eye Accessory', /\b(eye|glasses|goggles|monocle|eyepatch|letter)\b/i],
     ['Face Accessory', /\b(face|mask|beard|tattoo)\b/i],
     ['Pocket', /\b(pocket|cup|book|crystal|charm|badge|emblem)\b/i],
   ];
