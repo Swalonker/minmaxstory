@@ -692,7 +692,13 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .invset { margin-top: 12px; }
 .invt[data-pick] { cursor: pointer; }
 .invt.picked { outline: 3px solid #1b6f7a; outline-offset: -1px; }
-.minbest .mbmore { font-size: 12.5px; color: #5d564c; margin: 2px 0 4px; }
+.minbest .mbmore { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e4dccd; font-size: 13.5px; color: #3d372f; }
+.minbest .mbmore .mbh { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a8174; margin-bottom: 4px; }
+.minbest .mbmore ul { list-style: none; margin: 0; padding: 0; }
+.minbest .mbmore li { padding: 4px 0; border-bottom: 1px dashed #ece5d8; line-height: 1.45; }
+.minbest .mbmore li:last-child { border-bottom: 0; }
+.minbest .mbmore li span { white-space: nowrap; }
+.minbest .mbmore li i { font-style: normal; color: #a39a8c; margin: 0 6px; }
 .invt .invwear { width: 100%; margin: 6px 0 4px; }
 .imsel { max-width: 340px; width: auto; margin: 4px 0 6px 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid #d9cfbd; background: #fffaf0; color: #2a2520; font-size: 14px; }
 .imodes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
@@ -4504,7 +4510,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       for (const x of s2.keep || []) { if (x.wmax < wmax / 10) continue; const ids = x.ids.filter(id => id !== '*'); const kk = ids.slice().sort().join('|'); if (!ids.length || seen.has(kk)) continue; seen.add(kk); more.push(ids); if (more.length >= 5) break; } }
     wk.more = more; beatCache.set(key, wk); return wk;
   }
-  function beatLines(e, slot, only) { const out = []; for (const k of (only ? [only] : ['regular', 'bonus'])) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better</div>' + (wk.more && wk.more.length ? '<div class="mbmore">Also better: ' + wk.more.map(m => esc(m.map(fmtLine).join(' + '))).join(' · ') + '</div>' : '')); } return out.join(''); }
+  function beatLines(e, slot, only) { const out = []; for (const k of (only ? [only] : ['regular', 'bonus'])) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better' + (wk.more && wk.more.length ? '<div class="mbmore"><div class="mbh">Also better</div><ul>' + wk.more.map(m => '<li>' + m.map(x => '<span>' + esc(fmtLine(x)) + '</span>').join('<i>+</i>') + '</li>').join('') + '</ul></div>' : '') + '</div>'); } return out.join(''); }
   function invPaint() {
     const el = $('invBody'); if (!el) return; invMigrate(); try { invAutoWear(); } catch (x) {}
     const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]) }));
