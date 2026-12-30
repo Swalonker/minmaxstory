@@ -4504,7 +4504,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       for (const x of s2.keep || []) { if (x.wmax < wmax / 10) continue; const ids = x.ids.filter(id => id !== '*'); const kk = ids.slice().sort().join('|'); if (!ids.length || seen.has(kk)) continue; seen.add(kk); more.push(ids); if (more.length >= 5) break; } }
     wk.more = more; beatCache.set(key, wk); return wk;
   }
-  function beatLines(e, slot) { const out = []; for (const k of ['regular', 'bonus']) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better</div>' + (wk.more && wk.more.length ? '<div class="mbmore">Also better: ' + wk.more.map(m => esc(m.map(fmtLine).join(' + '))).join(' · ') + '</div>' : '')); } return out.join(''); }
+  function beatLines(e, slot, only) { const out = []; for (const k of (only ? [only] : ['regular', 'bonus'])) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better</div>' + (wk.more && wk.more.length ? '<div class="mbmore">Also better: ' + wk.more.map(m => esc(m.map(fmtLine).join(' + '))).join(' · ') + '</div>' : '')); } return out.join(''); }
   function invPaint() {
     const el = $('invBody'); if (!el) return; invMigrate(); try { invAutoWear(); } catch (x) {}
     const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]) }));
@@ -4518,7 +4518,18 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     // the card at the top shows the item you clicked, or the weakest one when none is picked (click it again to go back)
     const picked = invPick && G.inv.find(x => x.id === invPick); if (!picked) invPick = null;
     const top = picked ? { e: picked, sl: picked.slot } : weak, need = atLeast(top);
-    let h = '<div class="invtop"><div class="invk weak" style="grid-column:1/-1"><div class="k">' + (picked ? 'how to make it better' : 'weakest item') + '</div><div class="v">' + esc(top.e.name || top.sl) + (top.e.tier ? ' <span class="itier">T' + top.e.tier + (top.e.level ? ' · Lv.' + top.e.level : '') + '</span>' : '') + '</div><div class="s">' + esc(top.sl) + (need ? ' · to make it better, roll at least:' : ' · no better roll to aim for at its rank') + '</div>' + (need ? '<div class="minbest">' + need + '</div>' : '') + '<div class="s" style="margin-top:8px;opacity:.9">' + (picked ? 'Click the item again to go back to your weakest one.' : 'Click any item below to see how to make it better.') + '</div></div></div>';
+    // nothing clicked: potential and bonus potential are cubed separately, so name the weakest item for each (they can differ)
+    const kq = (w, k) => { const p = w.e.pots[k]; if (!p) return null; const best = potBest(w.sl, p.rank, V.vMix); return best > 0 ? potWorth(w.sl, p, V.vMix) / best : null; };
+    const weakFor = k => have.filter(w => kq(w, k) != null && beatLines(w.e, w.sl, k)).sort((x, y) => kq(x, k) - kq(y, k))[0];
+    const tierChip = e => e.tier ? ' <span class="itier">T' + e.tier + (e.level ? ' · Lv.' + e.level : '') + '</span>' : '';
+    let h = '<div class="invtop">';
+    if (picked) h += '<div class="invk weak" style="grid-column:1/-1"><div class="k">how to make it better</div><div class="v">' + esc(top.e.name || top.sl) + tierChip(top.e) + '</div><div class="s">' + esc(top.sl) + (need ? ' · to make it better, roll at least:' : ' · no better roll to aim for at its rank') + '</div>' + (need ? '<div class="minbest">' + need + '</div>' : '') + '<div class="s" style="margin-top:8px;opacity:.9">Click the item again to go back.</div></div>';
+    else {
+      for (const [k, lab] of [['regular', 'Potential cubes'], ['bonus', 'Bonus potential cubes']]) { const w = weakFor(k); if (!w) continue;
+        h += '<div class="invk weak"><div class="k">' + lab + ': weakest item</div><div class="v">' + esc(w.e.name || w.sl) + tierChip(w.e) + '</div><div class="s">' + esc(w.sl) + ' · to make it better, roll at least:</div><div class="minbest">' + beatLines(w.e, w.sl, k) + '</div></div>'; }
+      h += '<div class="s" style="grid-column:1/-1;color:#5d564c;margin-top:2px">Click any item below to see how to make it better.</div>';
+    }
+    h += '</div>';
     // your best setup for what you are doing: every mode of the game's menu (many share one setup)
     const modes = [].concat(...PRESETS.map(c => (c.subs || [null]).map(x => ({ id: c.id + (x ? '/' + x.id : ''), name: x ? (c.id === 'raid' ? 'Boss Raid: ' + x.name : x.name) : c.name, group: c.name, p: (x || c).p }))));
     const md = modes.find(m => m.id === G.invMode) || modes[0];
