@@ -690,6 +690,11 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
 .invk .minbest > div { color: #2a2520; }
 .invk .minbest b { color: #2a2520; }
 .invset { margin-top: 12px; }
+.invt[data-pick] { cursor: pointer; }
+.invt.picked { outline: 3px solid #1b6f7a; outline-offset: -1px; }
+.minbest .mbmore { font-size: 12.5px; color: #5d564c; margin: 2px 0 4px; }
+.invt .invwear { width: 100%; margin: 6px 0 4px; }
+.imsel { max-width: 340px; width: auto; margin: 4px 0 6px 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid #d9cfbd; background: #fffaf0; color: #2a2520; font-size: 14px; }
 .imodes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
 .imode { border: 1px solid #d9cfbd; background: #fffaf0; color: #2a2520; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
 .imode.on { background: #1f5f73; border-color: #1f5f73; color: #fff; }
@@ -823,7 +828,7 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
     <div id="upReview"></div>
   </div>
 
-  <div class="card" id="svCard">
+  <div class="card" id="svCard" hidden style="display:none">
     <button type="button" class="plantoggle" id="svToggle" aria-expanded="false"><span class="ptl">My plan</span><span class="pts" id="svSum">what to upgrade, in order</span><span class="ptc">▾</span></button>
     <div id="svBody" hidden></div>
   </div>
@@ -956,13 +961,15 @@ ol.plist { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-di
   </div>
 
   <div class="card" id="coCard">
-    <h2>Companions</h2>
+    <button type="button" class="plantoggle" id="coToggle" aria-expanded="false"><span class="ptl">Companions</span><span class="pts">which seven to take</span><span class="ptc">▾</span></button>
+    <div id="coWrap" hidden>
     <p class="note" style="margin-top:4px">Which seven to take: one main and six subs. All seven give their equip effect; only the main uses its skills, and only while it is out (30 seconds in every 90). Open “My companions” and set the level of each one you own — pulls are random, so the page only picks from what you have.</p>
     <div id="coOut" style="margin-top:10px"></div>
     <details class="fold" id="coFold"><summary id="coSum">My companions — set the level of the ones you own</summary>
       <div class="cogrid" id="coGrid"></div>
     </details>
     <p class="note" id="coNote" style="margin-top:10px"></p>
+    </div>
   </div>
 
   </section>
@@ -4479,21 +4486,25 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const useBase = own.length > 1 && own.every(x => x.base && x.base.length), wv = x => itemWorth(x, val) + (useBase ? baseWorth(x, val) : 0);
     return own.slice().sort((a, b) => wv(b) - wv(a))[0];
   }
-  // what you "wear" for the plan (cubing, star force) is your best item for a mix of both, so there is nothing to pick by hand
+  // a slot with nothing equipped yet takes your best item for a mix of both; what you equip (upload or pick) stays
   function invAutoWear() {
     if (!G.inv || !G.inv.length || !V) return; invMigrate();
-    for (const sl of SLOT_NAMES) { const b = invBest(sl, V.vMix); if (b && G.wear[sl] !== b.id) { G.wear[sl] = b.id; invSync(sl); } }
+    for (const sl of SLOT_NAMES) { if (G.inv.some(x => x.id === G.wear[sl])) continue; const b = invBest(sl, V.vMix); if (b) { G.wear[sl] = b.id; invSync(sl); } }
   }
   // the weakest roll at the item's own rank that beats the lines it has now (cached: working it out takes a moment)
-  const beatCache = new Map();
+  const beatCache = new Map(); let invPick = null;
   function beatOf(e, slot, k) {
     const p = e.pots[k]; if (!p) return null; const key = [slot, k, p.rank, p.lines.map(l => l.stat + ' ' + l.value).join('|'), G.job, G.tier].join('/');
     if (beatCache.has(key)) return beatCache.get(key);
     let r = null; try { r = cmScore(Object.assign({ slot, kind: k }, p)); } catch (x) {}
-    const s2 = r && r.s, wk = ((s2 && s2.p >= 1e-4 && s2.weakest && s2.weakest[0]) || []).filter(id => id !== '*');
-    beatCache.set(key, wk); return wk;
+    const s2 = r && r.s, ok = s2 && s2.p >= 1e-4, wk = ((ok && s2.weakest && s2.weakest[0]) || []).filter(id => id !== '*');
+    // other rolls that also beat it: the next ones up that come up, each shown once
+    const seen = new Set([wk.slice().sort().join('|')]), more = [];
+    if (ok) { const wmax = (s2.keep || []).reduce((m, x) => Math.max(m, x.wmax), 0);
+      for (const x of s2.keep || []) { if (x.wmax < wmax / 10) continue; const ids = x.ids.filter(id => id !== '*'); const kk = ids.slice().sort().join('|'); if (!ids.length || seen.has(kk)) continue; seen.add(kk); more.push(ids); if (more.length >= 5) break; } }
+    wk.more = more; beatCache.set(key, wk); return wk;
   }
-  function beatLines(e, slot) { const out = []; for (const k of ['regular', 'bonus']) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better</div>'); } return out.join(''); }
+  function beatLines(e, slot) { const out = []; for (const k of ['regular', 'bonus']) { const wk = beatOf(e, slot || e.slot, k); if (wk && wk.length) out.push('<div><span class="mbk">' + (k === 'bonus' ? 'Bonus' : 'Potential') + '</span> <b>' + esc(wk.map(fmtLine).join(' + ')) + '</b> or better</div>' + (wk.more && wk.more.length ? '<div class="mbmore">Also better: ' + wk.more.map(m => esc(m.map(fmtLine).join(' + '))).join(' · ') + '</div>' : '')); } return out.join(''); }
   function invPaint() {
     const el = $('invBody'); if (!el) return; invMigrate(); try { invAutoWear(); } catch (x) {}
     const worn = SLOT_NAMES.map(sl => ({ sl, e: G.inv.find(x => x.id === G.wear[sl]) }));
@@ -4504,24 +4515,31 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
     const weak = have.slice().sort((a, b) => a.sc.q - b.sc.q)[0];
     // the weakest item, and the lines to reach (at least) to make it better: never the best roll, nobody gets that
     const atLeast = w => beatLines(w.e, w.sl);
-    const need = atLeast(weak);
-    let h = '<div class="invtop"><div class="invk weak" style="grid-column:1/-1"><div class="k">weakest item</div><div class="v">' + esc(weak.e.name || weak.sl) + '</div><div class="s">' + esc(weak.sl) + (need ? ' · to make it better, roll at least:' : '') + '</div>' + (need ? '<div class="minbest">' + need + '</div>' : '') + '</div></div>';
+    // the card at the top shows the item you clicked, or the weakest one when none is picked (click it again to go back)
+    const picked = invPick && G.inv.find(x => x.id === invPick); if (!picked) invPick = null;
+    const top = picked ? { e: picked, sl: picked.slot } : weak, need = atLeast(top);
+    let h = '<div class="invtop"><div class="invk weak" style="grid-column:1/-1"><div class="k">' + (picked ? 'how to make it better' : 'weakest item') + '</div><div class="v">' + esc(top.e.name || top.sl) + (top.e.tier ? ' <span class="itier">T' + top.e.tier + (top.e.level ? ' · Lv.' + top.e.level : '') + '</span>' : '') + '</div><div class="s">' + esc(top.sl) + (need ? ' · to make it better, roll at least:' : ' · no better roll to aim for at its rank') + '</div>' + (need ? '<div class="minbest">' + need + '</div>' : '') + '<div class="s" style="margin-top:8px;opacity:.9">' + (picked ? 'Click the item again to go back to your weakest one.' : 'Click any item below to see how to make it better.') + '</div></div></div>';
     // your best setup for what you are doing: every mode of the game's menu (many share one setup)
     const modes = [].concat(...PRESETS.map(c => (c.subs || [null]).map(x => ({ id: c.id + (x ? '/' + x.id : ''), name: x ? (c.id === 'raid' ? 'Boss Raid: ' + x.name : x.name) : c.name, group: c.name, p: (x || c).p }))));
     const md = modes.find(m => m.id === G.invMode) || modes[0];
-    h += '<div class="invset"><div class="lab">Your best setup for</div><div class="imodes">' + modes.map(m => '<button class="imode' + (m === md ? ' on' : '') + '" data-im="' + esc(m.id) + '" title="' + esc(m.group) + '">' + esc(m.name) + '</button>').join('') + '</div>' + preItems(md.p) + '</div>';
-    const items = G.inv.slice().sort((a, b) => SLOT_NAMES.indexOf(a.slot) - SLOT_NAMES.indexOf(b.slot) || (a.tier || 9) - (b.tier || 9) || (b.level || 0) - (a.level || 0));
+    const groups = [...new Set(modes.map(m => m.group))];
+    h += '<div class="invset"><label class="lab" for="invMode">Your best setup for</label> <select id="invMode" class="imsel">' + groups.map(g => { const ms = modes.filter(m => m.group === g); return ms.length > 1 || ms[0].name !== g ? '<optgroup label="' + esc(g) + '">' + ms.map(m => '<option value="' + esc(m.id) + '"' + (m === md ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</optgroup>' : '<option value="' + esc(ms[0].id) + '"' + (ms[0] === md ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' + preItems(md.p) + '</div>';
     const miss = SLOT_NAMES.filter(sl => !G.inv.some(x => x.slot === sl));
-    h += '<div class="lab" style="margin-top:14px">All your items</div><div class="invgrid">' + items.map(e => {
+    h += '<div class="lab" style="margin-top:14px">Equipped</div><div class="invgrid">' + worn.filter(w => w.e).map(w => {
+      const e = w.e, others = G.inv.filter(x => x.slot === w.sl).sort((a, b) => (a.tier || 9) - (b.tier || 9) || (b.level || 0) - (a.level || 0));
       const pot = (k, lab) => { const p = e.pots[k]; if (!p) return ''; return '<div class="ip"><span class="rk" style="background:' + RANK_COL[p.rank] + '">' + esc(p.rank.charAt(0).toUpperCase() + p.rank.slice(1)) + '</span><span class="note">' + lab + '</span><div class="ln">' + p.lines.map(l => esc(fmtLine(l.stat + ' ' + l.value))).join('<br>') + '</div></div>'; };
-      return '<div class="invt' + (weak && e === weak.e ? ' isweak' : '') + '">' + (e.icon ? '<img class="iicon" alt="" src="' + e.icon + '">' : '') + '<div class="sl">' + esc(e.slot) + '</div><div class="nm">' + esc(e.name || '—') + (e.tier ? ' <span class="itier">T' + e.tier + (e.level ? ' · Lv.' + e.level : '') + '</span>' : '') + (e.star != null ? ' <span class="istar">★' + e.star + '</span>' : '') + '</div>' +
-        pot('regular', 'Potential') + pot('bonus', 'Bonus') + (function () { const b = beatLines(e); return b ? '<div class="ip"><span class="note">To beat it, cube at least</span><div class="minbest">' + b + '</div></div>' : ''; })() + invExtra(e) +
+      const nm = x => (x.name || x.slot) + (x.tier ? ' T' + x.tier : '') + (x.level ? ' Lv.' + x.level : '') + (x.star != null ? ' ★' + x.star : '');
+      return '<div class="invt' + (weak && e === weak.e ? ' isweak' : '') + (e.id === invPick ? ' picked' : '') + '" data-pick="' + esc(e.id) + '">' + (e.icon ? '<img class="iicon" alt="" src="' + e.icon + '">' : '') + '<div class="sl">' + esc(w.sl) + '</div><div class="nm">' + esc(e.name || '—') + (e.tier ? ' <span class="itier">T' + e.tier + (e.level ? ' · Lv.' + e.level : '') + '</span>' : '') + (e.star != null ? ' <span class="istar">★' + e.star + '</span>' : '') + '</div>' +
+        (others.length > 1 ? '<select class="invwear" data-sl="' + esc(w.sl) + '" aria-label="' + esc(w.sl) + '">' + others.map(x => '<option value="' + esc(x.id) + '"' + (x.id === e.id ? ' selected' : '') + '>' + esc(nm(x)) + '</option>').join('') + '</select>' : '') +
+        pot('regular', 'Potential') + pot('bonus', 'Bonus') + invExtra(e) +
         '<div class="ia"><button class="link invedit" data-id="' + esc(e.id) + '">change</button><button class="link invdel" data-id="' + esc(e.id) + '">remove</button></div></div>';
     }).join('') + '</div>' + (miss.length ? '<p class="note" style="margin-top:10px"><b>Not uploaded yet:</b> ' + esc(miss.join(', ')) + '.</p>' : '');
     el.innerHTML = h;
-    el.querySelectorAll('[data-im]').forEach(b => b.addEventListener('click', () => { G.invMode = b.dataset.im; persist(); invPaint(); }));
+    const ims = el.querySelector('#invMode'); if (ims) ims.addEventListener('change', () => { G.invMode = ims.value; persist(); invPaint(); });
+    el.querySelectorAll('.invwear').forEach(x => x.addEventListener('change', () => { G.wear[x.dataset.sl] = x.value; invSync(x.dataset.sl); persist(); recompute(); }));
+    el.querySelectorAll('.invt[data-pick]').forEach(t => t.addEventListener('click', ev => { if (ev.target.closest('select,button,a,input')) return; invPick = invPick === t.dataset.pick ? null : t.dataset.pick; invPaint(); const c = el.querySelector('.invtop'); if (invPick && c) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
     el.querySelectorAll('.invedit').forEach(b => b.addEventListener('click', () => { const e = G.inv.find(x => x.id === b.dataset.id); if (e) invEdit(e); }));
-    el.querySelectorAll('.invdel').forEach(b => b.addEventListener('click', () => { const i = G.inv.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const e = G.inv[i]; G.inv.splice(i, 1); if (G.wear[e.slot] === e.id) { delete G.wear[e.slot]; invSync(e.slot); } persist(); recompute(); toast('Removed ' + (e.name || e.slot)); }));
+    el.querySelectorAll('.invdel').forEach(b => b.addEventListener('click', () => { const i = G.inv.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const e = G.inv[i]; G.inv.splice(i, 1); if (G.wear[e.slot] === e.id) { const o = G.inv.find(x => x.slot === e.slot); if (o) G.wear[e.slot] = o.id; else delete G.wear[e.slot]; invSync(e.slot); } persist(); recompute(); toast('Removed ' + (e.name || e.slot)); }));
   }
   const upEntry = (e, k) => { const p = e.pots[k]; return { name: e.name, star: e.star, icon: e.icon, invId: e.id, slot: e.slot, slotSure: true, kind: k, rank: p.rank, rankSure: true, pity: p.pity || 0, pitySure: true, lines: [0, 1, 2].map(i => p.lines[i] ? { stat: p.lines[i].stat, value: p.lines[i].value, sure: true } : { stat: null, value: null, sure: true }) }; };
   function invEdit(e, only) {
@@ -4680,7 +4698,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
       '<div class="stcp hcp"><span>CP</span><span>' + (cp == null ? '—' : stBig(cp)) + '</span></div>' +
       '<div class="hstat ' + (up ? 'ok' : 'todo') + '">' + (up ? '<b>Screenshots in' + (when ? ' (' + esc(when) + ')' : '') + '.</b> ' + (R ? 'Next up: ' + esc(R.title) + '.' : 'Your plan is below.') : '<b>Start here:</b> upload your screenshots below and get your plan.') + '</div>' +
       '<div class="row hbtns"><button class="primary" id="heroGo">' + (up ? 'My plan' : 'Upload screenshots') + '</button></div>';
-    $('heroGo').addEventListener('click', () => { if (up) planOpen(true); else { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); } });
+    $('heroGo').addEventListener('click', () => { if (up) $('invCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); else { $('upCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('upFile').click(); } });
   }
   // Step 1 once the screenshots are in: a short line instead of the instructions
   function upState() {
@@ -5308,7 +5326,7 @@ const DATA = {"stages":{"source":"DJC-0DE/Maplestory-Damage-Calculator (ISC) for
   function upInit() {
     $('svToggle').addEventListener('click', () => planOpen($('svBody').hidden)); planOpen(!!G.planOpen, true);
     const fold = (btn, body, key, def) => { const set = o => { $(body).hidden = !o; $(btn).setAttribute('aria-expanded', o ? 'true' : 'false'); }; set(G[key] == null ? def : G[key]); $(btn).addEventListener('click', () => { G[key] = $(body).hidden; persist(); set(G[key]); }); };
-    fold('invToggle', 'invWrap', 'invOpen', true); fold('artToggle', 'artWrap', 'artOpen', false);
+    fold('invToggle', 'invWrap', 'invOpen', true); fold('artToggle', 'artWrap', 'artOpen', false); fold('coToggle', 'coWrap', 'coOpen', false);
     const drop = $('upDrop'), inp = $('upFile');
     inp.addEventListener('change', () => { upFiles(inp.files); inp.value = ''; });
     drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
